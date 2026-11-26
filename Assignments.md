@@ -9,7 +9,7 @@
 
 | Week | Due Date | Topic | Resources |
 |:----:|:--------:|-------|-----------|
-| 1 | Jan 20, 2025 | Stepper Motors and Arduino | [Stepper Motors Ultimate Guide](https://howtomechatronics.com/tutorials/arduino/stepper-motors-and-arduino-the-ultimate-guide/), [How Servo Motors Work](https://howtomechatronics.com/how-it-works/how-servo-motors-work-how-to-control-servos-using-arduino/) |
+| 1 | Jan 20, 2025 | Stepper Motors and Arduino | [Electronics and programming guide](docs/electronics/electronics-guide.md) (Chapters 1 to 3), [Stepper Motors Ultimate Guide](https://howtomechatronics.com/tutorials/arduino/stepper-motors-and-arduino-the-ultimate-guide/), [How Servo Motors Work](https://howtomechatronics.com/how-it-works/how-servo-motors-work-how-to-control-servos-using-arduino/) |
 | 2 | Jan 27, 2025 | Fusion CAD Modeling | [Learn Fusion for CAD in 90 Minutes](https://www.autodesk.com/learn/ondemand/course/learn-fusion-for-cad-in-90-minutes), [Part Modeling](https://www.autodesk.com/learn/ondemand/course/part-modeling), [Assembly Modeling](https://www.autodesk.com/learn/ondemand/course/assembly-modeling) |
 | 3 | Feb 3, 2025 | Introduction to Python | DataCamp |
 | 4 | Feb 10, 2025 | Intermediate Python | DataCamp |

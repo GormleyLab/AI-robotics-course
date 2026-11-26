@@ -3,7 +3,8 @@
 **14:125:444 Smart Prosthetics and Robotic Systems** — Dr. Adam Gormley
 
 This guide takes you from a pile of printed and bought parts to a complete robotic
-arm. Wiring and programming are in a separate guide.
+arm. Wiring and programming are in the
+[electronics and programming guide](../../docs/electronics/electronics-guide.md).
 
 > **Draft status.** All five chapters are written. The gearbox's order follows the
 > [design's source article](assembly-1-gearbox.md#where-this-procedure-comes-from). The order of Chapters 2 to 5

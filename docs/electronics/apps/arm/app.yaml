@@ -1,0 +1,5 @@
+name: arm
+icon: 🦾
+description: Four stepper joints and the gripper servo, commanded from Python.
+ports: []
+bricks: []

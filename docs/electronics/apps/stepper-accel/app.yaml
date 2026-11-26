@@ -1,0 +1,5 @@
+name: stepper-accel
+icon: 📈
+description: Move joint 1 with acceleration using AccelStepper.
+ports: []
+bricks: []

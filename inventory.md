@@ -85,7 +85,7 @@ Per-arm counts are approximate: design.md does not record every screw length (§
 
 ## 4. Electronics
 
-The handout ([`arduino_motor_control_handout.md`](arduino_motor_control_handout.md)) uses an A4988 driver, a NEMA17, an MG996R servo, a limit switch and a potentiometer.
+Wiring and programming are in the [electronics and programming guide](docs/electronics/electronics-guide.md), which uses the CNC shield with four A4988 drivers, the NEMA17s, an MG996R servo and four limit switches. "Handout" in the table below means the earlier handout that the guide replaced; the guide does not use the potentiometer.
 
 | Item | ASIN | Bought | Spent | Use | Per arm | 9 sets |
 |---|---|---|---|---|---|---|
@@ -112,7 +112,9 @@ The handout ([`arduino_motor_control_handout.md`](arduino_motor_control_handout.
 | Goupchn banana plug to breadboard leads | [B08KZKGWTJ](https://www.amazon.com/dp/B08KZKGWTJ) | 2 | $17.62 | Bench supply to breadboard | — | — |
 | BOJACK resistor kit, 25 values (1000 pc) | [B08FD1XVL6](https://www.amazon.com/dp/B08FD1XVL6) | 1 kit | $9.89 | LEDs, pull-ups | — | — |
 
-**Provided by the department (not ordered):** the **12 V motor supplies** (the handout calls for 12 V, 2 A minimum) and **PLA filament**.
+**Provided by the department (not ordered):** the **12 V motor supplies** and **PLA filament**.
+
+> **To decide:** a **5 to 6 V supply for the MG996R servo**, one per arm. The guide powers the servo from its own supply ([Chapter 4, Step 6](docs/electronics/electronics-4-wiring.md#step-6-connect-the-gripper-servo)), because it can draw up to 2.5 A when stalled, and none is in this inventory.
 
 ## 5. Tools (reusable)
 

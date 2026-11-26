@@ -1,0 +1,8 @@
+profiles:
+  default:
+    platforms:
+      - platform: arduino:zephyr
+    libraries:
+      - AccelStepper (1.64.0)
+      - Arduino_HardwareServo (0.0.1)
+default_profile: default

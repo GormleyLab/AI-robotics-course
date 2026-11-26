@@ -1,0 +1,5 @@
+name: homing
+icon: 🏠
+description: Find joint 1's zero position with its limit switch.
+ports: []
+bricks: []

@@ -8,7 +8,8 @@
 
 The two segments bolt on in a line: segment 1 to the coupling on the shoulder, then segment 2 to
 segment 1's output block. Each joint uses the same pattern of 4 M3 screws. The gripper is not part
-of this guide, and neither is the wiring.
+of this guide, and neither is the wiring, which is in the
+[electronics and programming guide](../../docs/electronics/electronics-4-wiring.md).
 
 ![The whole arm, with each section labelled](img/assembly/final/overview_arm.png)
 

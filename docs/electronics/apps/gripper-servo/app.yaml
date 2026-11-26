@@ -1,0 +1,5 @@
+name: gripper-servo
+icon: 🤏
+description: Move the gripper servo to set angles.
+ports: []
+bricks: []
