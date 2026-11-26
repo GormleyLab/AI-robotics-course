@@ -75,9 +75,10 @@ Start with the USB connection. Steps 9 to 13 use it. The other two are described
      spaces, such as `team3arm`. You will type it again in
      [Chapter 8](electronics-8-ssh.md).
    - **Wi-Fi network and password.** The board needs the internet to download libraries.
-   - **Linux password.** This is the password of the board's `arduino` user. **Use the
-     class password your instructor gives you**, so that any teammate or TA can log in to
-     any board. You need it for network mode, for SSH and for SBC mode.
+   - **Linux password.** This is the password of the board's `arduino` user. **Set it to
+     `iloverobots`**, the password every board in the course uses, so that any teammate
+     or TA can log in to any board. You need it for network mode, for SSH and for SBC
+     mode.
    - **Arduino account.** Optional. You can skip it.
 4. If App Lab offers updates, install them. This can take several minutes. Don't unplug
    the board while it updates.
@@ -208,7 +209,7 @@ program it. The board only needs power.
 1. Power the Uno Q from a USB-C charger.
 2. Connect your laptop to the **same Wi-Fi network** as the board.
 3. Open App Lab. The board appears in the list as a network device. Select it and enter
-   the Linux password from Step 10.
+   the Linux password, `iloverobots`.
 
 If the board doesn't appear, the network may be blocking the discovery messages the two
 use to find each other. Go back to the USB cable.
@@ -230,8 +231,7 @@ Then:
 
 1. Connect the screen, keyboard, mouse and power supply to the hub.
 2. Plug the hub into the Uno Q's USB-C port.
-3. Wait for the Linux desktop and log in as `arduino` with the Linux password from
-   Step 10.
+3. Wait for the Linux desktop and log in as `arduino` with the password `iloverobots`.
 4. Open **Arduino App Lab** from the desktop. It works the same way as on a laptop, and
    your apps are already there.
 

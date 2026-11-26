@@ -91,6 +91,20 @@ Every program in the guide uses the same pins. The CNC shield fixes most of them
 
 The drivers are set to **quarter-step**, so one motor revolution is **800 pulses**.
 
+### The board login
+
+Every Uno Q in the course has the same login. You need it for SSH, for App Lab's network
+mode, and for the Linux desktop in SBC mode.
+
+| | |
+|---|---|
+| Username | `arduino` |
+| Password | `iloverobots` |
+
+If you set up a new board, give it this password
+([Chapter 5, Step 10](electronics-5-app-lab.md#step-10-connect-and-set-up-the-board)), so
+that any teammate or TA can log in to any board.
+
 ### The example apps
 
 Every program in the guide is in [`docs/electronics/apps/`](apps/), as a complete App Lab

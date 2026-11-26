@@ -63,7 +63,7 @@ Target hardware is the **Arduino Uno Q** with a **CNC Shield V3** carrying four 
 - Anything not verified on hardware is marked **TO CONFIRM** in the text and listed in the chapter's "Open items" table; remove both when it is confirmed, and say on which hardware. The guide has not yet been tested on a wired arm.
 - Chapters follow the assembly guide's form: a title block ending in a blank line and `---`, `## Step N:` procedures (step numbers run through the whole guide), `> **Caution:**` blockquotes, a **Check:** after each procedure. Chapter titles, slugs and blurbs for the site are in `website/src/lib/guides.mjs`.
 - A figure is a plain Markdown image of `../../figs/<name>/out/<name>_web.png`; if `<name>_web.mp4` sits beside it, the site plays that instead, so commit both. Figures use `PROFILES = {"web": ...}`; render with `.venv/bin/figures-render <name>` and `.venv/bin/figures-animate <name> --profile web --px 1472`, and run both with `--check` before committing. The root `.venv` holds figkit only (CAD uses cadgen's launcher). Reusable drawing code goes in figkit (`../figures`, a separate repo: ask before committing there).
-- Never write a board's password, name or IP address into the repo: it is public. Use `<boardname>` and "the class password".
+- Every course board uses the login `arduino` / `iloverobots`. The instructor chose to publish it in the guide (overview, "The board login") so students don't have to ask; keep the guide's mentions of it in step. Don't write an individual board's name or IP address into the repo: use `<boardname>`.
 
 ## Agent configuration
 

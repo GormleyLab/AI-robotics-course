@@ -21,8 +21,8 @@ is what the board printed. Board names and addresses are replaced by placeholder
 - The board has finished its first-time setup in App Lab
   ([Chapter 5, Step 10](electronics-5-app-lab.md#step-10-connect-and-set-up-the-board)).
   Setup joins the board to Wi-Fi and switches SSH on.
-- You know the board's **name** and its **Linux password**, both set during setup. The
-  password is the class password your instructor gave you.
+- You know the board's **name**, chosen during setup. The username is `arduino` and the
+  password is `iloverobots` on every board in the course.
 - Your computer and the board are on the **same network**.
 - A terminal: **Terminal** on macOS and Linux, **PowerShell** or **Windows Terminal** on
   Windows 10 and 11. All of them include the `ssh` command.
@@ -51,8 +51,8 @@ is what the board printed. Board names and addresses are replaced by placeholder
 
    Type `yes` and press Enter.
 
-4. Enter the Linux password. Nothing appears on the screen as you type it. That is
-   normal.
+4. Enter the password, `iloverobots`. Nothing appears on the screen as you type it. That
+   is normal.
 
 **Check:** the prompt changes to show the board's name. You are now typing on the Uno Q:
 
@@ -235,7 +235,7 @@ Copy an app from the board to your computer, to back it up or to commit it to Gi
 scp -r arduino@<boardname>.local:ArduinoApps/arm .
 ```
 
-`-r` means "the folder and everything in it". Each command asks for the Linux password.
+`-r` means "the folder and everything in it". Each command asks for the password.
 
 **Check:** after copying an app to the board, `arduino-app-cli app list` shows it, and so
 does App Lab.
@@ -293,7 +293,7 @@ computer prove who it is instead.
    type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh arduino@<boardname>.local "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
    ```
 
-3. Enter the Linux password one last time.
+3. Enter the password one last time.
 
 **Check:** `ssh arduino@<boardname>.local` now logs in without asking for a password.
 
@@ -307,7 +307,7 @@ computer prove who it is instead.
 | `Could not resolve hostname <boardname>.local` | The network doesn't pass on `.local` names, or the name is wrong | Use the IP address. Check the name in App Lab |
 | `Connection timed out` or `No route to host` | Your computer and the board are on different networks | Join the same Wi-Fi. Guest networks often keep devices apart |
 | `Connection refused` | SSH is not switched on | Finish the first-time setup in App Lab |
-| `Permission denied, please try again` | Wrong password | It is the class password set during setup, and the user is `arduino` |
+| `Permission denied, please try again` | Wrong password, or the board was set up with a different one | The user is `arduino` and the password is `iloverobots`. If that fails, the board was given another password at setup |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` | The board was re-flashed or renamed since you last connected | Run `ssh-keygen -R <boardname>.local` on your computer, then connect again |
 | `app path is not valid: ... no such file or directory` | The app ID is misspelt | Check it with `arduino-app-cli app list` |
 | `monitor` shows nothing | The sketch isn't printing, or it printed before you attached | Start `monitor` first, then the app |
