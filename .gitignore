@@ -210,3 +210,9 @@ __marimo__/
 CAD/tmp/
 # The CAD shared library is source, not a Python build artifact
 !CAD/src/lib/
+
+# Figures (figkit): a figure folder may be named like a pattern above (lib,
+# build, dist, parts, env, var), so never ignore figs/<name>/ itself.
+# The HTML previews from figures-animate are not used by the site.
+!figs/*/
+figs/*/out/*.html
