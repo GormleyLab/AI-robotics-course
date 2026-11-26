@@ -1,5 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
+import { guides } from "../lib/guides.mjs";
+const { electronics } = guides;
 const base = import.meta.env.BASE_URL;
 ---
 <Base title="Smart Prosthetics and Robotic Systems">
@@ -14,6 +16,11 @@ const base = import.meta.env.BASE_URL;
       <p class="text-xs font-bold uppercase tracking-wider text-scarlet">Draft for TA review</p>
       <p class="mt-1 text-xl font-bold text-ink group-hover:text-scarlet">Assembly guide: the whole arm →</p>
       <p class="mt-1 text-body">Build the arm from printed and bought parts: five chapters and 53 illustrated steps. Record what happened at each one.</p>
+    </a>
+    <a href={`${base}${electronics.route}/`} class="group mt-5 block rounded-2xl border border-line p-6 no-underline transition hover:border-scarlet">
+      <p class="text-xs font-bold uppercase tracking-wider text-scarlet">{electronics.status}</p>
+      <p class="mt-1 text-xl font-bold text-ink group-hover:text-scarlet">Electronics guide: motors, wiring and code →</p>
+      <p class="mt-1 text-body">How the motors work, wiring through the CNC shield, programming the Arduino Uno Q in App Lab, Python control, and SSH.</p>
     </a>
   </main>
 </Base>

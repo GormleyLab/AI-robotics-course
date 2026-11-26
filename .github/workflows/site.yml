@@ -8,6 +8,8 @@ on:
       - "website/**"
       - "CAD/docs/assembly-*.md"
       - "CAD/docs/img/**"
+      - "docs/electronics/**"
+      - "figs/**"
       - ".github/workflows/site.yml"
   workflow_dispatch:
 

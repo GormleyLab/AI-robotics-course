@@ -1,8 +1,9 @@
-// Walks the review as the TA would, in the installed Microsoft Edge, against a
+// Walks the review as the TA would, in an installed browser, against a
 // running preview or the live site. Takes screenshots into qa/out/.
 //
 //   node qa/review_check.mjs [base-url, default the local preview]
 //
+// The browser is Microsoft Edge, or the one named in QA_CHANNEL (QA_CHANNEL=chrome).
 // Exits non-zero on any failed check, console error or broken image.
 import { chromium } from "playwright";
 import fs from "node:fs";
@@ -17,7 +18,7 @@ const check = (ok, what) => {
   if (!ok) failures.push(what);
 };
 
-const browser = await chromium.launch({ channel: "msedge" });
+const browser = await chromium.launch({ channel: process.env.QA_CHANNEL ?? "msedge" });
 const open = async (viewport) => {
   const context = await browser.newContext({ viewport, acceptDownloads: true });
   const page = await context.newPage();
@@ -62,7 +63,7 @@ for (const { path, forms, pictures } of PAGES) {
   const broken = await images.evaluateAll((all) => all.filter((i) => !i.complete || !i.naturalWidth).map((i) => i.src));
   check(count === pictures && broken.length === 0, `${name}: all pictures load (${count}, broken ${broken.length})`);
   const hrefs = await page.locator("article a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
-  const site = new URL(base).pathname + "/assembly/";
+  const site = new URL(base).pathname + "/"; // any page of the site, the other guides included
   crossLinks.push(...hrefs.filter((h) => h.startsWith(site)));
   const local = hrefs.filter((h) => !/^(https?:|#)/.test(h) && !h.startsWith(site));
   check(local.length === 0, `${name}: no link points at a file the site doesn't have (${local.join(", ")})`);

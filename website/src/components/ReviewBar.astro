@@ -1,0 +1,15 @@
+---
+// The bar along the bottom of a guide under TA review, and the script that fills in the review
+// forms. Only for guides with `review: true` in src/lib/guides.mjs: the script expects the bar.
+---
+<div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-2 text-sm sm:px-6">
+    <span id="review-status" class="text-muted" role="status"></span>
+    <span class="flex gap-2">
+      <button id="review-restore" type="button" class="fb-btn">Restore</button>
+      <button id="review-download" type="button" class="fb-btn fb-btn-main">Download my answers</button>
+      <input id="review-file" type="file" accept=".md,text/markdown" class="hidden" aria-label="Review file to restore" />
+    </span>
+  </div>
+</div>
+<script src="../scripts/review.ts"></script>

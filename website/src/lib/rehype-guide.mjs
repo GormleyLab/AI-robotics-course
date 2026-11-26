@@ -1,28 +1,32 @@
-// Turns the assembly guide's Markdown (CAD/docs/assembly-*.md) into the site's pages, so each
-// file stays the one copy of its text and the site can't drift from it:
+// Turns a guide's Markdown (the files listed in guides.mjs) into the site's pages, so each file
+// stays the one copy of its text and the site can't drift from it:
 //
 // - drops the title block (the layout supplies it), keeping the overview's draft notice;
-// - points links between chapters at their pages, and links to other repo files at GitHub,
-//   since those files aren't on the site;
+// - points links to other guide pages at those pages, and links to other repo files at GitHub,
+//   since those files aren't on the site. A link to a file that doesn't exist fails the build;
 // - marks TO CONFIRM so it stands out;
-// - while the TA review runs, puts an empty form slot at the end of each step, and one at the
+// - turns a picture into a looping video when an MP4 of the same name sits beside the PNG
+//   (see media.mjs);
+// - gives each code block a Copy button, and marks tables too wide for the column;
+// - in a guide under TA review, puts an empty form slot at the end of each step, and one at the
 //   end of each chapter for the whole chapter. src/scripts/review.ts fills the slots from
-//   src/data/review-questions.json. To remove the review for students, drop addReviewSlots
-//   here and the script from src/layouts/Guide.astro.
+//   src/data/review-questions.json. To remove the review for students, set the guide's `review`
+//   to false in guides.mjs.
 //
 // The build fails if a step has no questions, or questions have no step, so a renumbered
 // guide can't quietly file answers under the wrong step.
-import { readFileSync } from "node:fs";
+import fs, { readFileSync } from "node:fs";
 import path from "node:path";
 import { chapters } from "./chapters.mjs";
+import { pages } from "./guides.mjs";
+import { ROOT, animationFor, pngSize, repoPath } from "./media.mjs";
 
 const REPO = "https://github.com/GormleyLab/AI-robotics-course/blob/main/";
-const GUIDE_DIR = "CAD/docs/";
 const SITE_BASE = "/AI-robotics-course/";
-const OVERVIEW = "assembly-guide.md";
+const WIDE_TABLE = 6; // columns: from here a table no longer fits the text column at 7rem each
+const LONG_CELL = 24; // characters: a column with a cell longer than this holds sentences
 
 const questions = JSON.parse(readFileSync(new URL("../data/review-questions.json", import.meta.url), "utf8"));
-const pageOf = new Map([[OVERVIEW, "assembly/"], ...chapters.map((c) => [c.file, `assembly/${c.slug}/`])]);
 
 const stepPattern = /^Step (\d+):/;
 
@@ -47,36 +51,128 @@ checkAllSteps();
 const textOf = (node) =>
   node.type === "text" ? node.value : (node.children ?? []).map(textOf).join("");
 const isTag = (node, ...tags) => node.type === "element" && tags.includes(node.tagName);
+const element = (tagName, properties, children = []) => ({ type: "element", tagName, properties, children });
+const hasScheme = (url) => /^[a-z][a-z0-9+.-]*:/i.test(url);
 
-function dropTitleBlock(root, isOverview) {
+/** Calls `visit` on every element below `node`, parents before children. */
+function each(node, visit) {
+  for (const child of node.children ?? []) {
+    if (child.type === "element") visit(child);
+    each(child, visit);
+  }
+}
+
+// The title block is everything down to the first rule: the layout shows the title instead.
+function dropTitleBlock(root, name, isOverview) {
   const rule = root.children.findIndex((n) => isTag(n, "hr"));
-  if (rule < 0) throw new Error("assembly guide: expected a title block ending in a rule");
+  const section = root.children.findIndex((n) => isTag(n, "h2"));
+  if (rule < 0 || (section >= 0 && section < rule)) {
+    throw new Error(`${name}: expected a title block ending in a rule (---) before the first section`);
+  }
   const notice = isOverview ? root.children.filter((n, i) => i < rule && isTag(n, "blockquote")) : [];
   root.children = [...notice, ...root.children.slice(rule + 1)];
 }
 
-function rewrite(node) {
-  if (node.type === "element" && node.tagName === "a") {
-    const href = node.properties?.href ?? "";
-    if (href && !/^(https?:|mailto:|#)/.test(href)) {
-      const [file, anchor] = href.split("#");
-      node.properties.href = pageOf.has(file)
-        ? `${SITE_BASE}${pageOf.get(file)}${anchor ? `#${anchor}` : ""}`
-        : REPO + path.posix.normalize(GUIDE_DIR + href);
-    }
+// Where a relative link goes, given the folder of the file it's written in.
+function resolveLink(href, dir, name) {
+  const [target, ...rest] = href.split("#");
+  const anchor = rest.length ? `#${rest.join("#")}` : "";
+  const file = decodeURI(target.split("?")[0]);
+  const inRepo = file.startsWith("/") ? path.posix.normalize(file.slice(1)) : path.posix.normalize(path.posix.join(dir, file));
+  if (inRepo.startsWith("..") || !fs.existsSync(path.join(ROOT, inRepo))) {
+    throw new Error(`${name}: the link to ${href} points at a file that doesn't exist`);
   }
-  if (node.type === "element" && node.tagName === "strong" && textOf(node).includes("TO CONFIRM")) {
-    node.properties = { ...node.properties, className: ["to-confirm"] };
-  }
-  (node.children ?? []).forEach(rewrite);
+  const page = pages.get(inRepo);
+  return page ? `${SITE_BASE}${page.route}${anchor}` : `${REPO}${inRepo}${anchor}`;
 }
 
-const slot = (id) => ({
-  type: "element",
-  tagName: "section",
-  properties: { "data-review-slot": id },
-  children: [],
-});
+function rewrite(root, dir, name) {
+  each(root, (node) => {
+    if (node.tagName === "a") {
+      const href = node.properties?.href ?? "";
+      if (href && !href.startsWith("#") && !hasScheme(href)) node.properties.href = resolveLink(href, dir, name);
+    }
+    if (node.tagName === "strong" && textOf(node).includes("TO CONFIRM")) {
+      node.properties = { ...node.properties, className: ["to-confirm"] };
+    }
+    if (node.tagName === "table") markWide(node);
+  });
+}
+
+// A table of six columns or more gets class "wide", and its cells in columns of sentences get
+// class "long": global.css lets the other columns go narrow, so a pin table fits the page.
+function markWide(table) {
+  const rows = (section) =>
+    (table.children.find((n) => isTag(n, section))?.children ?? [])
+      .filter((n) => isTag(n, "tr"))
+      .map((tr) => tr.children.filter((n) => isTag(n, "th", "td")));
+  const [head] = rows("thead");
+  if (!head || head.length < WIDE_TABLE) return;
+  table.properties = { ...table.properties, className: ["wide"] };
+  const body = rows("tbody");
+  head.forEach((_, column) => {
+    const cells = body.map((row) => row[column]).filter(Boolean);
+    if (cells.some((cell) => textOf(cell).length > LONG_CELL)) {
+      for (const cell of cells) cell.properties = { ...cell.properties, className: ["long"] };
+    }
+  });
+}
+
+// ![alt](x.png) with x.mp4 beside it becomes a video with the PNG as its poster. This runs before
+// Astro's own image step, which would otherwise optimise the PNG as a picture: a PNG that is now
+// only a poster is taken off the list that step works from (file.data.astro.localImagePaths).
+function upgradeAnimations(root, dir, file) {
+  const upgraded = new Set();
+  const stillPictures = new Set();
+  each(root, (node) => {
+    if (node.tagName !== "img" || typeof node.properties?.src !== "string") return;
+    const src = decodeURI(node.properties.src);
+    if (hasScheme(src) || src.startsWith("/")) return;
+    const png = path.posix.normalize(path.posix.join(dir, src));
+    const mp4 = animationFor(png);
+    if (!mp4) {
+      stillPictures.add(src);
+      return;
+    }
+    const { width, height } = pngSize(png);
+    const alt = node.properties.alt || undefined;
+    node.tagName = "video";
+    node.properties = {
+      dataAnim: "",
+      controls: true,
+      muted: true,
+      loop: true,
+      playsInline: true,
+      preload: "none",
+      poster: `${SITE_BASE}media/${encodeURI(png)}`,
+      width,
+      height,
+      ariaLabel: alt,
+    };
+    node.children = [element("source", { src: `${SITE_BASE}media/${encodeURI(mp4)}`, type: "video/mp4" })];
+    upgraded.add(src);
+  });
+  const astro = file.data.astro;
+  if (upgraded.size && astro?.localImagePaths) {
+    astro.localImagePaths = astro.localImagePaths.filter((p) => !upgraded.has(p) || stillPictures.has(p));
+  }
+}
+
+// <pre> becomes <div class="code"><pre>…</pre><button>Copy</button></div>. The click handler is
+// in src/layouts/Guide.astro.
+function addCopyButtons(node) {
+  if (!node.children) return;
+  node.children = node.children.map((child) => {
+    if (!isTag(child, "pre")) {
+      addCopyButtons(child);
+      return child;
+    }
+    const button = element("button", { type: "button", className: ["code-copy"], dataCopy: "" }, [{ type: "text", value: "Copy" }]);
+    return element("div", { className: ["code"] }, [child, button]);
+  });
+}
+
+const slot = (id) => element("section", { "data-review-slot": id });
 
 function addReviewSlots(root, chapter) {
   const out = [];
@@ -98,11 +194,15 @@ function addReviewSlots(root, chapter) {
 
 export default function rehypeGuide() {
   return (root, file) => {
-    const name = path.posix.basename(String(file.path ?? "").replaceAll("\\", "/"));
-    if (!pageOf.has(name)) return;
-    const isOverview = name === OVERVIEW;
-    dropTitleBlock(root, isOverview);
-    rewrite(root);
-    addReviewSlots(root, chapters.find((c) => c.file === name));
+    if (!file.path) return;
+    const name = repoPath(String(file.path));
+    const page = pages.get(name);
+    if (!page) return;
+    const dir = path.posix.dirname(name);
+    dropTitleBlock(root, name, !page.chapter);
+    rewrite(root, dir, name);
+    upgradeAnimations(root, dir, file);
+    addCopyButtons(root);
+    if (page.guide.review) addReviewSlots(root, page.chapter);
   };
 }

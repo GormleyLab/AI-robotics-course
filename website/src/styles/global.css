@@ -49,6 +49,14 @@ body { background: #ffffff; color: var(--color-body); }
   margin-top: 2.6rem;
   scroll-margin-top: 5rem;
 }
+.prose-ch h4 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1.08rem;
+  color: var(--color-ink);
+  margin-top: 2rem;
+  scroll-margin-top: 5rem;
+}
 .prose-ch a { color: var(--color-scarlet); text-decoration: underline; text-underline-offset: 2px; }
 .prose-ch strong { color: var(--color-ink); font-weight: 650; }
 .prose-ch ul { list-style: disc; padding-left: 1.4rem; }
@@ -68,6 +76,11 @@ body { background: #ffffff; color: var(--color-body); }
   vertical-align: top; border-bottom: 1px solid var(--color-line);
   padding: 0.55rem 0.75rem 0.55rem 0; min-width: 7rem;
 }
+/* From six columns a table can't fit the text column at 7rem each: its cells may go narrower,
+   except in columns of sentences (rehype-guide.mjs marks both). It still scrolls inside itself,
+   not the page, when even that is too wide. */
+.prose-ch table.wide tbody td { min-width: 3.5rem; }
+.prose-ch table.wide tbody td.long { min-width: 10rem; }
 .prose-ch blockquote {
   border-left: 4px solid var(--color-scarlet); padding: 0.2rem 0 0.2rem 1.1rem;
   color: var(--color-ink);
@@ -79,6 +92,34 @@ body { background: #ffffff; color: var(--color-body); }
 #zoom { max-width: none; max-height: none; width: 100vw; height: 100dvh; border: 0; padding: 0; background: #fff; overflow: auto; }
 #zoom::backdrop { background: #fff; }
 #zoom img { display: block; width: auto; max-width: none; margin: auto; cursor: zoom-out; }
+
+/* Animations (see src/lib/rehype-guide.mjs): the same width as a picture. */
+.prose-ch video { display: block; height: auto; width: 100%; background: #fff; }
+
+/* ---- Code blocks ------------------------------------------------------- */
+/* Shiki sets the colours inline, so the background needs !important. Long lines scroll inside
+   the block. */
+.prose-ch pre {
+  overflow-x: auto; border: 1px solid var(--color-line); border-radius: 0.5rem;
+  background: var(--color-card) !important; padding: 0.9rem 1rem;
+  font-size: 0.875rem; line-height: 1.55; tab-size: 2;
+}
+.prose-ch pre code { font-size: inherit; background: none; padding: 0; border-radius: 0; }
+.prose-ch .code { position: relative; }
+.prose-ch li > .code { margin: 0.6em 0; }
+.code-copy {
+  position: absolute; top: 0.45rem; right: 0.45rem; opacity: 0; transition: opacity 0.15s;
+  border: 1px solid var(--color-line); border-radius: 0.375rem; background: #fff;
+  padding: 0.15rem 0.55rem; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600;
+  line-height: 1.5; color: var(--color-body); cursor: pointer;
+}
+.code:hover .code-copy, .code-copy:focus-visible { opacity: 1; }
+.code-copy:hover { border-color: var(--color-muted); color: var(--color-ink); }
+/* No hover on a touch screen: keep the button in view, on a line of its own above the code. */
+@media (hover: none) {
+  .code-copy { opacity: 1; }
+  .prose-ch .code > pre { padding-top: 2.5rem; }
+}
 
 /* Open questions in the guide are what the review most needs answered. */
 .prose-ch .to-confirm { color: var(--color-amber); background: #fef3e2; padding: 0 0.25em; border-radius: 3px; }

@@ -1,0 +1,30 @@
+---
+// The guide's front page: the chapters as cards, then docs/electronics/electronics-guide.md.
+import Guide from "../../layouts/Guide.astro";
+import { guides } from "../../lib/guides.mjs";
+import { Content, getHeadings } from "../../../../docs/electronics/electronics-guide.md";
+
+const guide = guides.electronics;
+const base = import.meta.env.BASE_URL;
+---
+<Guide guide="electronics"
+       title={`${guide.nav} · Smart Prosthetics and Robotic Systems`}
+       eyebrow={guide.status}
+       heading={guide.title}
+       intro={guide.intro}
+       headings={getHeadings()}>
+  <Fragment slot="before">
+    <ol class="mt-8 space-y-5">
+      {guide.chapters.map((c) => (
+        <li>
+          <a href={`${base}${guide.route}/${c.slug}/`} class="group block rounded-2xl border border-line p-6 no-underline transition hover:border-scarlet hover:shadow-[0_8px_30px_-12px_rgba(204,0,51,0.25)]">
+            <p class="text-xs font-bold uppercase tracking-wider text-scarlet">Chapter {c.number}</p>
+            <h2 class="mt-1.5 text-2xl font-bold text-ink group-hover:text-scarlet">{c.title}</h2>
+            <p class="mt-2 font-serif text-[1.05rem] leading-relaxed text-body">{c.blurb}</p>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </Fragment>
+  <Content />
+</Guide>

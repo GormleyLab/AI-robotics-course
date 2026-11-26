@@ -1,0 +1,28 @@
+---
+// One page per chapter, each rendering its own Markdown file in docs/electronics/.
+import Guide from "../../layouts/Guide.astro";
+import { guides } from "../../lib/guides.mjs";
+
+const files = import.meta.glob("../../../../docs/electronics/electronics-*.md", { eager: true }) as Record<string, any>;
+const moduleFor = (file: string) => {
+  const key = Object.keys(files).find((k) => k.endsWith(`/${file}`));
+  if (!key) throw new Error(`no guide file named ${file}`);
+  return files[key];
+};
+
+export function getStaticPaths() {
+  return guides.electronics.chapters.map((chapter) => ({ params: { slug: chapter.slug }, props: { chapter } }));
+}
+const guide = guides.electronics;
+const { chapter } = Astro.props;
+const { Content, getHeadings } = moduleFor(chapter.file);
+---
+<Guide guide="electronics"
+       title={`${chapter.title} · ${guide.nav} · Smart Prosthetics and Robotic Systems`}
+       eyebrow={`Chapter ${chapter.number} · ${guide.status}`}
+       heading={chapter.title}
+       intro={chapter.blurb}
+       headings={getHeadings()}
+       current={chapter.slug}>
+  <Content />
+</Guide>
