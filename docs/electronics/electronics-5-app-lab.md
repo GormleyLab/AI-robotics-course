@@ -75,6 +75,9 @@ Start with the USB connection. Steps 9 to 13 use it. The other two are described
      spaces, such as `team3arm`. You will type it again in
      [Chapter 8](electronics-8-ssh.md).
    - **Wi-Fi network and password.** The board needs the internet to download libraries.
+     The university Wi-Fi doesn't work for this, so join the board to a **phone
+     hotspot**, as students did in Spring 2026. Use the hotspot's name and password, and
+     turn the hotspot on whenever the board needs to download something.
    - **Linux password.** This is the password of the board's `arduino` user. **Set it to
      `iloverobots`**, the password every board in the course uses, so that any teammate
      or TA can log in to any board. You need it for network mode, for SSH and for SBC
@@ -85,9 +88,9 @@ Start with the USB connection. Steps 9 to 13 use it. The other two are described
 
 **Check:** App Lab shows its main screen, with **Apps** in the sidebar on the left.
 
-> **TO CONFIRM:** which Wi-Fi network the boards should join in the classroom. University
-> networks that ask for a username and password (WPA2-Enterprise) may not be offered by
-> the board's setup.
+The board only needs the hotspot to download libraries and updates. Everything else,
+including running apps and logging in with SSH, goes over the USB cable
+([Chapter 8](electronics-8-ssh.md)).
 
 ## Step 11: Create the blink app
 
@@ -207,7 +210,8 @@ Once the board has joined a Wi-Fi network (Step 10), you don't need the USB cabl
 program it. The board only needs power.
 
 1. Power the Uno Q from a USB-C charger.
-2. Connect your laptop to the **same Wi-Fi network** as the board.
+2. Connect your laptop to the **same Wi-Fi network** as the board. In class that means
+   the same phone hotspot. (**TO CONFIRM:** not yet tried on a hotspot.)
 3. Open App Lab. The board appears in the list as a network device. Select it and enter
    the Linux password, `iloverobots`.
 
@@ -247,7 +251,7 @@ Then:
 | `fatal error: SomeLibrary.h: No such file or directory` | The library hasn't been added to this app | Add it with **Add sketch library** |
 | The app runs but the Serial Monitor is empty | `Serial.begin(115200)` is missing from `setup()`, or the wrong console tab is open | Add it. Open the **Serial Monitor** tab, not **Python** |
 | The LED is on when you expect it off | The LEDs are active low | `LOW` is on, `HIGH` is off |
-| A library won't install | The board is not online | Check the board's Wi-Fi in App Lab's settings |
+| A library won't install | The board is not online | Turn on the phone hotspot. Check the board's Wi-Fi in App Lab's settings |
 | The board doesn't appear in network mode | Different network, or the network blocks discovery | Use the USB cable |
 
 ## Open items
@@ -255,6 +259,13 @@ Then:
 | Item | What the guide assumes | Why it's open |
 |---|---|---|
 | Button and menu names | As in Arduino's App Lab documentation | Not checked click by click, and no screenshots yet |
-| Classroom Wi-Fi | The boards can join a network with internet access | Not chosen yet |
 | SBC mode | Works with the course's USB-C hub and a 4 GB board | Not tried |
-| Network mode | The classroom network lets a laptop find the board | Depends on the network |
+| Network mode | A laptop on the same phone hotspot as the board can find it | Not tried on a hotspot |
+
+## Sources
+
+- Arduino, [Setup Arduino App Lab](https://docs.arduino.cc/software/app-lab/setup/overview/): Connected and SBC modes, and the install pages for [Windows](https://docs.arduino.cc/software/app-lab/setup/windows/) (`mdns-discovery.exe`), [macOS](https://docs.arduino.cc/software/app-lab/setup/macos/), [Linux](https://docs.arduino.cc/software/app-lab/setup/linux/) and [SBC mode](https://docs.arduino.cc/software/app-lab/setup/standalone/).
+- Arduino, [Connect, Configure, and Update boards](https://docs.arduino.cc/software/app-lab/configure/config/): the setup questions, and that the Linux password is needed for network mode, SSH and SBC mode.
+- Arduino, [Network Configuration](https://docs.arduino.cc/software/app-lab/configure/network-configuration/): the setup accepts WPA/WPA2 Personal networks, which a phone hotspot is, but not WPA2-Enterprise or networks with a login page.
+- Arduino, [Using Arduino App Lab](https://docs.arduino.cc/software/app-lab/getting-started/quickstart/) and [Develop Apps](https://docs.arduino.cc/software/app-lab/apps/develop-apps/): creating, running and changing an app, and adding a sketch library.
+- Arduino, [UNO Q user manual](https://docs.arduino.cc/tutorials/uno-q/user-manual/): the board's LEDs.

@@ -2,15 +2,19 @@
 
 **14:125:444 Smart Prosthetics and Robotic Systems** — Dr. Adam Gormley
 
-[← Chapter 7: Python control with the Bridge](electronics-7-python.md) · [Electronics guide](electronics-guide.md)
+[← Chapter 7: Python control with the Bridge](electronics-7-python.md) · [Electronics guide](electronics-guide.md) · [Chapter 9: Working from your laptop →](electronics-9-laptop.md)
 
 ---
 
 The Uno Q's Linux side is a full computer, and you can log in to it from another
 computer's terminal with **SSH**. From there you can start and stop apps, watch what they
-print, and copy files, without opening App Lab. This is how you work with a board that is
-mounted on the arm with no cable to your laptop, and it is how programs later in the
-course will be run and debugged.
+print, and copy files, without opening App Lab. This is how programs later in the course
+will be run and debugged.
+
+In class you connect over the **USB-C cable**, the same one you use with App Lab. The
+university Wi-Fi doesn't let a laptop reach a board, so the cable is the way in. Logging
+in over Wi-Fi, for a network you control such as one at home, is described
+[at the end of the chapter](#logging-in-over-wi-fi).
 
 The commands in this chapter were run on a course Uno Q from a Mac, and the output shown
 is what the board printed. Board names and addresses are replaced by placeholders such as
@@ -20,38 +24,123 @@ is what the board printed. Board names and addresses are replaced by placeholder
 
 - The board has finished its first-time setup in App Lab
   ([Chapter 5, Step 10](electronics-5-app-lab.md#step-10-connect-and-set-up-the-board)).
-  Setup joins the board to Wi-Fi and switches SSH on.
-- You know the board's **name**, chosen during setup. The username is `arduino` and the
-  password is `iloverobots` on every board in the course.
-- Your computer and the board are on the **same network**.
+  Setup sets the board's password.
+- The board's **network mode** is on. Despite its name, it switches the board's SSH
+  server on and off, so SSH needs it even over the cable. It was on on the course board;
+  if `ssh` replies `Connection closed`, see [Troubleshooting](#troubleshooting).
+- The board is connected to your computer with a **USB-C data cable**. A charge-only
+  cable powers the board but carries no data.
+- **App Lab** is installed on your computer. It brings `adb`, the program that talks to
+  the board over the cable.
 - A terminal: **Terminal** on macOS and Linux, **PowerShell** or **Windows Terminal** on
   Windows 10 and 11. All of them include the `ssh` command.
+- The login: user `arduino`, password `iloverobots`, the same on every board in the
+  course.
 
-![A laptop and the Uno Q joined through the same Wi-Fi network, with the laptop's terminal logged in to the board over SSH](../../figs/ssh_network/out/ssh_network_web.png)
+## Step 21: Log in over the USB cable
 
-## Step 21: Log in
+SSH normally travels over a network. `adb` can carry it down the USB cable instead: it
+listens on a port of your computer, **2222**, and passes everything sent there to the
+board's SSH server, which listens on port **22**.
 
-1. Open a terminal on your computer.
-2. Type this, with your board's name in place of `<boardname>`:
+1. **Find `adb`.** App Lab keeps it in its own folder, which your terminal doesn't search,
+   so typing `adb` on its own gives `command not found`. List the folder to see the
+   version number:
+
+   macOS:
 
    ```bash
-   ssh arduino@<boardname>.local
+   ls ~/Library/Arduino15/packages/arduino/tools/adb/
    ```
 
-   `arduino` is the user on the board. `<boardname>.local` is the board's address on the
-   local network.
+   Windows (PowerShell):
 
-3. The first time you connect, SSH asks whether you trust this computer:
+   ```powershell
+   ls $env:LOCALAPPDATA\Arduino15\packages\arduino\tools\adb\
+   ```
+
+   Linux:
+
+   ```bash
+   ls ~/.arduino15/packages/arduino/tools/adb/
+   ```
+
+   The reply is a version, such as `32.0.0`.
+
+2. **Give it a short name** for this terminal window, with your version in place of
+   `32.0.0`:
+
+   macOS:
+
+   ```bash
+   alias adb=~/Library/Arduino15/packages/arduino/tools/adb/32.0.0/adb
+   ```
+
+   Windows (PowerShell):
+
+   ```powershell
+   Set-Alias adb "$env:LOCALAPPDATA\Arduino15\packages\arduino\tools\adb\32.0.0\adb.exe"
+   ```
+
+   Linux:
+
+   ```bash
+   alias adb=~/.arduino15/packages/arduino/tools/adb/32.0.0/adb
+   ```
+
+   The short name lasts until you close the window. To keep it, add the same line to
+   `~/.zshrc` (macOS), `~/.bashrc` (Linux) or the file `$PROFILE` names (PowerShell).
+
+   > **TO CONFIRM:** the Windows and Linux folders. Only the macOS one was checked, on a
+   > Mac with App Lab installed.
+
+3. **Check that `adb` sees the board:**
+
+   ```bash
+   adb devices
+   ```
 
    ```text
-   The authenticity of host '<boardname>.local' can't be established.
+   List of devices attached
+   <serial number>	device
+   ```
+
+   One line ending in `device` means the board is connected. In place of
+   `<serial number>` you see your board's serial number, a long number that is different
+   on every board.
+
+4. **Pass port 2222 to the board:**
+
+   ```bash
+   adb forward tcp:2222 tcp:22
+   ```
+
+   ```text
+   2222
+   ```
+
+   If the port is already forwarded, it prints nothing.
+
+5. **Log in:**
+
+   ```bash
+   ssh -p 2222 arduino@localhost
+   ```
+
+   `-p 2222` is the port `adb` listens on. `localhost` means "this computer": `adb` takes
+   the connection from there to the board.
+
+6. The first time you connect, SSH asks whether you trust this computer:
+
+   ```text
+   The authenticity of host '[localhost]:2222 ([127.0.0.1]:2222)' can't be established.
    ED25519 key fingerprint is SHA256:...
    Are you sure you want to continue connecting (yes/no/[fingerprint])?
    ```
 
    Type `yes` and press Enter.
 
-4. Enter the password, `iloverobots`. Nothing appears on the screen as you type it. That
+7. Enter the password, `iloverobots`. Nothing appears on the screen as you type it. That
    is normal.
 
 **Check:** the prompt changes to show the board's name. You are now typing on the Uno Q:
@@ -71,34 +160,28 @@ ls ArduinoApps  # your apps
 
 To leave, type `exit`. The board carries on running.
 
-### If the name doesn't work
+The forward lasts until the cable is unplugged or `adb` restarts. If `ssh` replies
+`Connection refused`, run `adb forward tcp:2222 tcp:22` again. Steps 3 to 5 are all you
+need each time you sit down: check the board, forward the port, log in.
 
-Some networks don't pass on the `.local` names. Use the board's IP address instead.
+> **Caution:** Every board answers on the same `localhost` port, so SSH sees a different
+> board as the same computer with a changed key, and refuses to connect
+> (`REMOTE HOST IDENTIFICATION HAS CHANGED`). When you change boards, run
+> `ssh-keygen -R "[localhost]:2222"` on your computer, then log in again.
 
-1. Connect the board by USB and open a shell on it with `adb shell`, as described in
-   [Arduino's ADB guide](https://docs.arduino.cc/tutorials/uno-q/adb/). `adb` works over
-   the USB cable, so it needs no network. Then run:
+For a quick look you can also type `adb shell`, which opens a shell on the board as the
+`arduino` user with no password. App Lab has the same thing as a button: with the board
+selected, the **Connect to the board's shell** button (a terminal icon next to the board
+name at the bottom of the window) opens a terminal already logged in to the board. SSH is
+still worth setting up: `scp`, in Step 23, needs it.
 
-   ```bash
-   hostname -I
-   ```
-
-   The first number in the reply, for example `192.168.1.57`, is the address.
-
-2. Connect with it:
-
-   ```bash
-   ssh arduino@192.168.1.57
-   ```
-
-The address can change when the board reconnects to the network, so check it again if it
-stops working. Name lookups can also fail for a while on a network where they normally
-work. It happened once while this guide was being tested, and the IP address still
-worked.
+> **TO CONFIRM:** the App Lab shell button, described from Arduino's documentation. Not
+> yet clicked on a course board.
 
 ## Step 22: Run apps from the command line
 
-The board has a command, `arduino-app-cli`, that does what App Lab's buttons do.
+The board has a command, `arduino-app-cli`, that does what App Lab's buttons do. Log in
+first (Step 21) and type these on the board.
 
 1. List your apps:
 
@@ -107,6 +190,7 @@ The board has a command, `arduino-app-cli`, that does what App Lab's buttons do.
    ```
 
    ```text
+   Note: 'app list' is now a catalog view. The STATUS column has been removed: use 'app ps' to see the apps running on the board. Example apps are no longer listed by default: use --examples to list them, or --all to list apps and examples together.
    ID                  NAME           ICON
    user:arm            arm            🦾
    user:blink          blink          🔴
@@ -116,7 +200,10 @@ The board has a command, `arduino-app-cli`, that does what App Lab's buttons do.
    user:stepper-pulses stepper-pulses 👣
    ```
 
-   The **ID** is what the other commands take. Apps you made start with `user:`.
+   The first line is a note the command prints every time. The **ID** is what the other
+   commands take. Apps you made start with `user:`. The path of the app's folder,
+   `/home/arduino/ArduinoApps/blink`, works in place of the ID. To include Arduino's
+   example apps, add `--all`.
 
 2. Start one. This compiles the sketch, loads it and starts Python, exactly like the
    **Run** button, and prints the build log as it goes:
@@ -130,6 +217,9 @@ The board has a command, `arduino-app-cli`, that does what App Lab's buttons do.
    ✓ App "blink" started successfully
    ```
 
+   The first start of an app takes longest, because the board compiles the sketch and
+   downloads what the app needs. Add `--verbose` to see more of what it is doing.
+
 3. See what is running:
 
    ```bash
@@ -140,6 +230,9 @@ The board has a command, `arduino-app-cli`, that does what App Lab's buttons do.
    ID         STATUS  NAME
    user:blink running blink
    ```
+
+   `app ps` shows only apps that are starting, running, stopping or failed, so with
+   nothing running it prints just the header. Add `--all` to include stopped apps.
 
 4. Watch what the **sketch** prints with `Serial`. This is the Serial Monitor tab:
 
@@ -173,6 +266,8 @@ The board has a command, `arduino-app-cli`, that does what App Lab's buttons do.
    ✓ App '"blink" stopped successfully.
    ```
 
+   The stray quotation marks are in the board's message as it prints it.
+
 **Check:** LED 3 blinks while the app is running and stops when you stop it.
 
 The commands you will use most:
@@ -180,9 +275,10 @@ The commands you will use most:
 | Command | What it does |
 |---|---|
 | `arduino-app-cli app list` | List your apps |
-| `arduino-app-cli app ps` | Show which app is running |
+| `arduino-app-cli app ps` | Show which app is running (`--all` adds stopped apps) |
 | `arduino-app-cli app start user:<name>` | Build and start an app |
 | `arduino-app-cli app stop user:<name>` | Stop it |
+| `arduino-app-cli app restart user:<name>` | Stop and start it again, to run a new version. If it gives up with `app ... is running`, use `stop` and then `start` |
 | `arduino-app-cli app logs user:<name> --follow` | Follow the Python output |
 | `arduino-app-cli monitor` | Follow the sketch's `Serial` output |
 | `arduino-app-cli app new "<name>"` | Create an empty app |
@@ -220,22 +316,30 @@ Make your change, press **Ctrl+O** then Enter to save, and **Ctrl+X** to leave. 
 and start the app to run the new version.
 
 **To copy files between your computer and the board**, use `scp`. Run it in a terminal
-**on your computer**, not inside the SSH session.
+**on your computer**, not inside the SSH session, with the port forwarded as in Step 21.
 
 Copy a whole app from your computer to the board. This is how to install one of the
 example apps from this guide's [`apps/`](apps/) folder:
 
 ```bash
-scp -r arm arduino@<boardname>.local:ArduinoApps/
+scp -P 2222 -r arm arduino@localhost:ArduinoApps/
 ```
 
 Copy an app from the board to your computer, to back it up or to commit it to Git:
 
 ```bash
-scp -r arduino@<boardname>.local:ArduinoApps/arm .
+scp -P 2222 -r arduino@localhost:ArduinoApps/arm .
 ```
 
-`-r` means "the folder and everything in it". Each command asks for the password.
+`-r` means "the folder and everything in it". Note that `scp` takes the port as a
+capital `-P`, where `ssh` takes a small `-p`. Each command asks for the password.
+
+`adb` can copy files too, with no SSH and no password. The same two copies:
+
+```bash
+adb push arm /home/arduino/ArduinoApps/
+adb pull /home/arduino/ArduinoApps/arm .
+```
 
 **Check:** after copying an app to the board, `arduino-app-cli app list` shows it, and so
 does App Lab.
@@ -263,6 +367,11 @@ arduino-app-cli properties get default
 arduino-app-cli properties set default none
 ```
 
+```text
+Default app: arm (/home/arduino/ArduinoApps/arm)
+No default app set
+```
+
 On a course board, with `blink` as the default, the app was running about 50 seconds
 after a restart, with nobody logged in.
 
@@ -281,34 +390,98 @@ computer prove who it is instead.
    ssh-keygen -t ed25519
    ```
 
-2. Copy the public half of the key to the board. On macOS and Linux:
+2. With the port forwarded (Step 21), copy the public half of the key to the board. On
+   macOS and Linux:
 
    ```bash
-   ssh-copy-id arduino@<boardname>.local
+   ssh-copy-id -p 2222 arduino@localhost
    ```
 
    On Windows, which has no `ssh-copy-id`, run this in PowerShell instead:
 
    ```powershell
-   type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh arduino@<boardname>.local "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+   type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -p 2222 arduino@localhost "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
    ```
 
 3. Enter the password one last time.
 
-**Check:** `ssh arduino@<boardname>.local` now logs in without asking for a password.
+**Check:** `ssh -p 2222 arduino@localhost` now logs in without asking for a password.
 
-> **TO CONFIRM:** the Windows command. Key login itself was tested from a Mac, by adding
-> the key to `~/.ssh/authorized_keys` on the board.
+The key is stored on the board, so it works for every way of logging in to that board,
+over the cable or over Wi-Fi. Repeat these steps for each board you use.
+
+> **TO CONFIRM:** the Windows command. Key login itself was tested from a Mac, over the
+> USB cable.
+
+## Logging in over Wi-Fi
+
+On a network you control, such as one at home, you can log in without the cable. This
+also lets you reach a board that is mounted on the arm, away from your laptop. It does
+not work on the university Wi-Fi.
+
+You need the board joined to the Wi-Fi network (App Lab's settings, or setup in
+Chapter 5, Step 10), your computer on the **same network**, and the board's **name**,
+chosen during setup.
+
+![A laptop and the Uno Q joined through the same Wi-Fi network, with the laptop's terminal logged in to the board over SSH](../../figs/ssh_network/out/ssh_network_web.png)
+
+1. Log in by name:
+
+   ```bash
+   ssh arduino@<boardname>.local
+   ```
+
+   `<boardname>.local` is the board's address on the local network. SSH asks whether you
+   trust the board the first time, as in Step 21.
+
+2. If the name doesn't work, use the board's IP address instead. Log in over the cable
+   (Step 21) and run:
+
+   ```bash
+   ip -4 -br addr show wlan0
+   ```
+
+   ```text
+   wlan0            UP             192.168.1.57/24
+   ```
+
+   The address is the number before the `/`, here `192.168.1.57`. Connect with it:
+
+   ```bash
+   ssh arduino@192.168.1.57
+   ```
+
+   Don't use `hostname -I` for this: it lists several internal addresses first, and the
+   Wi-Fi address comes near the end.
+
+The address can change when the board reconnects to the network, so check it again if it
+stops working. Name lookups can also fail for a while on a network where they normally
+work. It happened once while this guide was being tested, and the IP address still
+worked. Windows doesn't always look up `.local` names; if it can't find the board, use
+the IP address.
+
+> **TO CONFIRM:** whether Windows finds `<boardname>.local`. Not yet tried on Windows.
+
+Over Wi-Fi, `ssh` and `scp` need no port: leave out `-p 2222` and `-P 2222`, and use
+`<boardname>.local` or the IP address in place of `localhost`. For example:
+
+```bash
+scp -r arm arduino@<boardname>.local:ArduinoApps/
+```
 
 ## Troubleshooting
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| `Could not resolve hostname <boardname>.local` | The network doesn't pass on `.local` names, or the name is wrong | Use the IP address. Check the name in App Lab |
-| `Connection timed out` or `No route to host` | Your computer and the board are on different networks | Join the same Wi-Fi. Guest networks often keep devices apart |
-| `Connection refused` | SSH is not switched on | Finish the first-time setup in App Lab |
+| `adb: command not found` (or `not recognized` on Windows) | `adb` is in App Lab's folder, not on the terminal's search path | Use the full path, or set the short name (Step 21, step 2) |
+| `adb devices` lists nothing | Charge-only cable, or the board isn't plugged in | Use a USB-C data cable, the one that works with App Lab |
+| `ssh: connect to host localhost port 2222: Connection refused` | The port isn't forwarded: the cable was unplugged or `adb` restarted | Run `adb forward tcp:2222 tcp:22` again |
+| `Connection closed by 127.0.0.1 port 2222` | The board's SSH server is off, because network mode is off | Run `adb shell`, then `arduino-app-cli system network-mode enable` on the board. It asks for the password. Type `exit` and log in again |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` for `[localhost]:2222` | You switched to another board | Run `ssh-keygen -R "[localhost]:2222"`, then connect again |
 | `Permission denied, please try again` | Wrong password, or the board was set up with a different one | The user is `arduino` and the password is `iloverobots`. If that fails, the board was given another password at setup |
-| `REMOTE HOST IDENTIFICATION HAS CHANGED` | The board was re-flashed or renamed since you last connected | Run `ssh-keygen -R <boardname>.local` on your computer, then connect again |
+| `Could not resolve hostname <boardname>.local` (Wi-Fi) | The network doesn't pass on `.local` names, the name is wrong, or Windows doesn't look them up | Use the IP address. Check the name in App Lab |
+| `Connection timed out` or `No route to host` (Wi-Fi) | Your computer and the board are on different networks, or the network keeps devices apart | Join the same Wi-Fi, or use the USB cable |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` for `<boardname>.local` | The board was re-flashed or renamed since you last connected | Run `ssh-keygen -R <boardname>.local`, then connect again |
 | `app path is not valid: ... no such file or directory` | The app ID is misspelt | Check it with `arduino-app-cli app list` |
 | `monitor` shows nothing | The sketch isn't printing, or it printed before you attached | Start `monitor` first, then the app |
 
@@ -316,11 +489,14 @@ computer prove who it is instead.
 
 | Item | What the guide assumes | Why it's open |
 |---|---|---|
-| Classroom network | Laptops can reach the boards over the classroom Wi-Fi | Depends on the network chosen |
-| Windows | `ssh`, `scp` and the key command work as shown in PowerShell | Tested from macOS only |
+| Windows | `adb` is in `%LOCALAPPDATA%\Arduino15\packages\arduino\tools\adb\`, and `adb`, `ssh`, `scp` and the key command work as shown in PowerShell | Tested from macOS only |
+| Linux | `adb` is in `~/.arduino15/packages/arduino/tools/adb/` | Tested from macOS only |
+| Windows `.local` names | Windows may not find `<boardname>.local`, and the IP address works | Not tried on Windows |
+| App Lab and the forward | The forward may need setting again after App Lab has used the board | Not tried with App Lab open at the same time |
 
 ## Sources
 
 - Arduino, [SSH on the UNO Q](https://docs.arduino.cc/tutorials/uno-q/ssh/): requirements, the login command, finding the IP address.
-- Arduino, [Arduino App CLI](https://docs.arduino.cc/software/app-lab/cli/cli/): the `arduino-app-cli` commands.
-- Run on a course board: App CLI 0.14.1 on Debian 13.
+- Arduino, [ADB on the UNO Q](https://docs.arduino.cc/tutorials/uno-q/adb/): logging in over USB with `adb`. It installs `adb` on its own; this guide uses the copy App Lab already installed, found on a Mac in `~/Library/Arduino15`.
+- Arduino, [Manage Apps Using Arduino App CLI](https://docs.arduino.cc/software/app-lab/cli/cli/) and the [command reference](https://docs.arduino.cc/software/app-lab/cli/commands/) (App CLI 0.14): the `arduino-app-cli` commands, app IDs, network mode, the App Lab shell button, `adb push` and `pull`.
+- Run on a course board: App CLI 0.14.1 on Debian 13, `adb` 32.0.0 from App Lab, over USB from a Mac. On that board, turning network mode off stopped the SSH server, and SSH over the cable failed until it was turned back on; `app destroy` left the app's folder and its place in `app list`.

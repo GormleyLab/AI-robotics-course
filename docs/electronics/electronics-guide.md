@@ -21,7 +21,8 @@ from a sketch, from Python and from the command line. It follows on from the
 5. [App Lab: set up and first app](electronics-5-app-lab.md): Steps 9–13, install, set up the board, blink an LED
 6. [Programming the motors](electronics-6-programming.md): Steps 14–17, pulses, acceleration, homing, the servo
 7. [Python control with the Bridge](electronics-7-python.md): Steps 18–20, the arm app
-8. [SSH and the command line](electronics-8-ssh.md): Steps 21–24, log in and run apps from a terminal
+8. [SSH and the command line](electronics-8-ssh.md): Steps 21–24, log in over USB and run apps from a terminal
+9. [Working from your laptop](electronics-9-laptop.md): Steps 25–27, edit in any editor, copy over USB, let an AI agent run the loop
 
 ---
 
@@ -130,3 +131,23 @@ catch people out:
 - The built-in LEDs turn **on** when their pin is **low**.
 - It is programmed with **App Lab**, not the Arduino IDE.
 - The servo library is **Arduino_HardwareServo**, not `Servo`.
+
+### Arduino's documentation
+
+This guide covers what the course's arm needs. Arduino's own pages go further, and each
+chapter lists the ones it relies on under **Sources**. The ones worth knowing:
+
+| Page | What's in it |
+|---|---|
+| [UNO Q user manual](https://docs.arduino.cc/tutorials/uno-q/user-manual/) | The board: its two processors, pins, power, LEDs and the Bridge |
+| [App Lab setup](https://docs.arduino.cc/software/app-lab/setup/overview/) | Installing App Lab on Windows, macOS or Linux, and running it on the board itself |
+| [Configure your board](https://docs.arduino.cc/software/app-lab/configure/config/) | The first-time setup questions and system updates |
+| [Using App Lab](https://docs.arduino.cc/software/app-lab/getting-started/quickstart/) | A tour of App Lab: running, copying and changing an app |
+| [Develop Apps](https://docs.arduino.cc/software/app-lab/apps/develop-apps/) | An app's files, the editor, the Python side, libraries and Bricks |
+| [Getting started with the Bridge](https://docs.arduino.cc/software/app-lab/bridge/get-started-with-bridge/) | How Python and the sketch call each other |
+| [Arduino App CLI](https://docs.arduino.cc/software/app-lab/cli/cli/) and its [command reference](https://docs.arduino.cc/software/app-lab/cli/commands/) | Running apps from the board's command line |
+| [SSH](https://docs.arduino.cc/tutorials/uno-q/ssh/) and [ADB](https://docs.arduino.cc/tutorials/uno-q/adb/) | Logging in to the board from your computer |
+| [Agentic AI Development on UNO Q](https://docs.arduino.cc/tutorials/uno-q/ai-coding-agents/) | Using AI coding agents with the board |
+
+Arduino changes these pages as App Lab is updated. Where they and this guide disagree,
+the guide describes what was tested on a course board; tell a TA about the difference.

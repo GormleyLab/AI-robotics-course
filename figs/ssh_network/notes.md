@@ -3,7 +3,8 @@
 ## What it is for
 
 Electronics guide, chapter 8 (`docs/electronics/electronics-8-ssh.md`),
-"What you need", just before step 21. Static, web profile (552 pt).
+section "Logging in over Wi-Fi" (the USB login in step 21 is the main
+route; this figure shows the Wi-Fi alternative). Static, web profile (552 pt).
 
 ## The claim, in one sentence
 
