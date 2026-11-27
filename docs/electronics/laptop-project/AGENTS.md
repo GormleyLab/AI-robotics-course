@@ -12,8 +12,9 @@ You run on this computer. The board is reached only through `adb`, over the cabl
 
 ## Reaching the board
 
-- Use the `adb` that Arduino App Lab installed. It is usually not on the PATH; find it
-  in App Lab's folder, where `<version>` is a folder such as `32.0.0`:
+- Use the `adb` that Arduino App Lab installed. The course guide adds its folder to the
+  PATH, so try `adb version` first. If `adb` isn't found, use its full path in App Lab's
+  folder, where `<version>` is a folder such as `32.0.0`:
 
   | System | Path |
   |---|---|
@@ -21,8 +22,8 @@ You run on this computer. The board is reached only through `adb`, over the cabl
   | Windows | `%LOCALAPPDATA%\Arduino15\packages\arduino\tools\adb\<version>\adb.exe` |
   | Linux | `~/.arduino15/packages/arduino/tools/adb/<version>/adb` |
 
-  Use its full path wherever these instructions say `adb`. Don't use another copy of
-  `adb`: two different versions stop each other's server.
+  Don't use another copy of `adb`: two different versions stop each other's server.
+- On Windows, the commands below work in PowerShell and in Git Bash.
 - The board has no internet connection. Don't try to install anything on it.
 - The files in this folder are the master copy. Edit them here, never on the board, then
   copy the app to the board to run it.

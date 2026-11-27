@@ -8,6 +8,8 @@
 // - turns a picture into a looping video when an MP4 of the same name sits beside the PNG
 //   (see media.mjs);
 // - gives each code block a Copy button, and marks tables too wide for the column;
+// - wraps each system's version of a step, marked in the Markdown with <!-- os: windows -->
+//   ... <!-- /os -->, and puts a "Show commands for" switch at the top of the page;
 // - in a guide under TA review, puts an empty form slot at the end of each step, and one at the
 //   end of each chapter for the whole chapter. src/scripts/review.ts fills the slots from
 //   src/data/review-questions.json. To remove the review for students, set the guide's `review`
@@ -172,6 +174,67 @@ function addCopyButtons(node) {
   });
 }
 
+// A block for one system or more, in the Markdown:
+//
+//     <!-- os: windows -->
+//
+//     **Windows (PowerShell):**
+//     ...
+//
+//     <!-- /os -->
+//
+// The comments need blank lines around them, and the same indent as the text they wrap (inside a
+// numbered step, three spaces). GitHub shows every version, each under its label; the site shows
+// the one picked in the switch (global.css), and the layout remembers the choice.
+const SYSTEMS = { windows: "Windows", macos: "macOS", linux: "Linux" };
+const OS_OPEN = /^<!--\s*os:\s*([a-z ]+?)\s*-->$/;
+const OS_CLOSE = /^<!--\s*\/os\s*-->$/;
+const commentText = (node) =>
+  node.type === "raw" ? node.value.trim() : node.type === "comment" ? `<!--${node.value}-->` : null;
+
+function groupSystems(node, name) {
+  let found = false;
+  if (!node.children) return found;
+  const out = [];
+  let open = null;
+  for (const child of node.children) {
+    const text = commentText(child);
+    const start = text?.match(OS_OPEN);
+    if (start) {
+      if (open) throw new Error(`${name}: <!-- os: ${start[1]} --> starts before the previous os block ends`);
+      const systems = start[1].split(/\s+/);
+      const unknown = systems.filter((s) => !SYSTEMS[s]);
+      if (unknown.length) throw new Error(`${name}: unknown system "${unknown.join(" ")}" in <!-- os: ${start[1]} -->`);
+      open = element("div", { className: ["platform"], dataOs: systems.join(" ") });
+      out.push(open);
+      found = true;
+      continue;
+    }
+    if (text && OS_CLOSE.test(text)) {
+      if (!open) throw new Error(`${name}: <!-- /os --> without an <!-- os: ... --> before it`);
+      open = null;
+      continue;
+    }
+    if (child.type === "element" && groupSystems(child, name)) found = true;
+    (open ? open.children : out).push(child);
+  }
+  if (open) throw new Error(`${name}: an <!-- os: ... --> block is not closed with <!-- /os -->`);
+  node.children = out;
+  return found;
+}
+
+// Three radios with labels, styled as buttons; global.css hides the other systems' blocks.
+function systemSwitch() {
+  const options = Object.entries(SYSTEMS).flatMap(([id, label], i) => [
+    element("input", { type: "radio", name: "os", id: `os-${id}`, value: id, checked: i === 0 }),
+    element("label", { htmlFor: `os-${id}` }, [{ type: "text", value: label }]),
+  ]);
+  return element("fieldset", { className: ["os-switch"] }, [
+    element("legend", {}, [{ type: "text", value: "Show commands for" }]),
+    element("div", { className: ["os-options"] }, options),
+  ]);
+}
+
 const slot = (id) => element("section", { "data-review-slot": id });
 
 function addReviewSlots(root, chapter) {
@@ -200,6 +263,7 @@ export default function rehypeGuide() {
     if (!page) return;
     const dir = path.posix.dirname(name);
     dropTitleBlock(root, name, !page.chapter);
+    if (groupSystems(root, name)) root.children.unshift(systemSwitch());
     rewrite(root, dir, name);
     upgradeAnimations(root, dir, file);
     addCopyButtons(root);

@@ -32,8 +32,10 @@ is what the board printed. Board names and addresses are replaced by placeholder
   cable powers the board but carries no data.
 - **App Lab** is installed on your computer. It brings `adb`, the program that talks to
   the board over the cable.
-- A terminal: **Terminal** on macOS and Linux, **PowerShell** or **Windows Terminal** on
-  Windows 10 and 11. All of them include the `ssh` command.
+- A terminal: **Terminal** on macOS and Linux. On Windows 10 and 11, **PowerShell**,
+  which opens in the **Terminal** app: the guide's Windows commands are PowerShell
+  commands, and some don't work in the older Command Prompt. All of them include the
+  `ssh` command.
 - The login: user `arduino`, password `iloverobots`, the same on every board in the
   course.
 
@@ -44,8 +46,23 @@ listens on a port of your computer, **2222**, and passes everything sent there t
 board's SSH server, which listens on port **22**.
 
 1. **Find `adb`.** App Lab keeps it in its own folder, which your terminal doesn't search,
-   so typing `adb` on its own gives `command not found`. List the folder to see the
-   version number:
+   so typing `adb` on its own gives `command not found` (macOS, Linux) or
+   `The term 'adb' is not recognized` (Windows). List the folder to see the version
+   number:
+
+   <!-- os: windows -->
+
+   Windows (PowerShell):
+
+   ```powershell
+   ls $env:LOCALAPPDATA\Arduino15\packages\arduino\tools\adb\
+   ```
+
+   The **Name** column shows a version, such as `32.0.0`.
+
+   <!-- /os -->
+
+   <!-- os: macos -->
 
    macOS:
 
@@ -53,11 +70,11 @@ board's SSH server, which listens on port **22**.
    ls ~/Library/Arduino15/packages/arduino/tools/adb/
    ```
 
-   Windows (PowerShell):
+   The reply is a version, such as `32.0.0`.
 
-   ```powershell
-   ls $env:LOCALAPPDATA\Arduino15\packages\arduino\tools\adb\
-   ```
+   <!-- /os -->
+
+   <!-- os: linux -->
 
    Linux:
 
@@ -67,32 +84,50 @@ board's SSH server, which listens on port **22**.
 
    The reply is a version, such as `32.0.0`.
 
-2. **Give it a short name** for this terminal window, with your version in place of
-   `32.0.0`:
+   <!-- /os -->
 
-   macOS:
+2. **Add that folder to your PATH**, the list of folders your terminal searches for
+   commands, with your version in place of `32.0.0`. You do this once:
 
-   ```bash
-   alias adb=~/Library/Arduino15/packages/arduino/tools/adb/32.0.0/adb
-   ```
+   <!-- os: windows -->
 
    Windows (PowerShell):
 
    ```powershell
-   Set-Alias adb "$env:LOCALAPPDATA\Arduino15\packages\arduino\tools\adb\32.0.0\adb.exe"
+   [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Arduino15\packages\arduino\tools\adb\32.0.0", "User")
    ```
+
+   This changes the PATH for your Windows account only, and needs no administrator
+   rights.
+
+   <!-- /os -->
+
+   <!-- os: macos -->
+
+   macOS:
+
+   ```bash
+   echo 'export PATH="$PATH:$HOME/Library/Arduino15/packages/arduino/tools/adb/32.0.0"' >> ~/.zshrc
+   ```
+
+   <!-- /os -->
+
+   <!-- os: linux -->
 
    Linux:
 
    ```bash
-   alias adb=~/.arduino15/packages/arduino/tools/adb/32.0.0/adb
+   echo 'export PATH="$PATH:$HOME/.arduino15/packages/arduino/tools/adb/32.0.0"' >> ~/.bashrc
    ```
 
-   The short name lasts until you close the window. To keep it, add the same line to
-   `~/.zshrc` (macOS), `~/.bashrc` (Linux) or the file `$PROFILE` names (PowerShell).
+   <!-- /os -->
 
-   > **TO CONFIRM:** the Windows and Linux folders. Only the macOS one was checked, on a
-   > Mac with App Lab installed.
+   Then **close the terminal and open a new one**: a terminal reads the PATH when it
+   starts. In VS Code or Cursor, close and reopen the editor. From now on `adb` works in
+   every terminal, and an AI agent (Chapter 9) finds it too.
+
+   > **TO CONFIRM:** the Windows and Linux folders and commands. Only the macOS ones were
+   > run, on a Mac with App Lab installed.
 
 3. **Check that `adb` sees the board:**
 
@@ -390,18 +425,27 @@ computer prove who it is instead.
    ssh-keygen -t ed25519
    ```
 
-2. With the port forwarded (Step 21), copy the public half of the key to the board. On
+2. With the port forwarded (Step 21), copy the public half of the key to the board:
+
+   <!-- os: windows -->
+
+   Windows (PowerShell), which has no `ssh-copy-id`:
+
+   ```powershell
+   type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -p 2222 arduino@localhost "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+   ```
+
+   <!-- /os -->
+
+   <!-- os: macos linux -->
+
    macOS and Linux:
 
    ```bash
    ssh-copy-id -p 2222 arduino@localhost
    ```
 
-   On Windows, which has no `ssh-copy-id`, run this in PowerShell instead:
-
-   ```powershell
-   type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -p 2222 arduino@localhost "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
-   ```
+   <!-- /os -->
 
 3. Enter the password one last time.
 
@@ -473,7 +517,8 @@ scp -r arm arduino@<boardname>.local:ArduinoApps/
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| `adb: command not found` (or `not recognized` on Windows) | `adb` is in App Lab's folder, not on the terminal's search path | Use the full path, or set the short name (Step 21, step 2) |
+| `adb: command not found`, or on Windows `The term 'adb' is not recognized` | `adb`'s folder isn't on the PATH, or the terminal was open when you added it | Do Step 21, steps 1 and 2, then open a new terminal |
+| `adb server version (...) doesn't match this client (...); killing...` | Another copy of `adb` is installed, such as Android's, and the two stop each other's server | Use App Lab's copy: remove the other, or put App Lab's folder first in the PATH |
 | `adb devices` lists nothing | Charge-only cable, or the board isn't plugged in | Use a USB-C data cable, the one that works with App Lab |
 | `ssh: connect to host localhost port 2222: Connection refused` | The port isn't forwarded: the cable was unplugged or `adb` restarted | Run `adb forward tcp:2222 tcp:22` again |
 | `Connection closed by 127.0.0.1 port 2222` | The board's SSH server is off, because network mode is off | Run `adb shell`, then `arduino-app-cli system network-mode enable` on the board. It asks for the password. Type `exit` and log in again |
@@ -489,7 +534,7 @@ scp -r arm arduino@<boardname>.local:ArduinoApps/
 
 | Item | What the guide assumes | Why it's open |
 |---|---|---|
-| Windows | `adb` is in `%LOCALAPPDATA%\Arduino15\packages\arduino\tools\adb\`, and `adb`, `ssh`, `scp` and the key command work as shown in PowerShell | Tested from macOS only |
+| Windows | `adb` is in `%LOCALAPPDATA%\Arduino15\packages\arduino\tools\adb\`, the PATH command works, App Lab installs any USB driver `adb` needs, and `ssh`, `scp` and the key command work as shown in PowerShell | Written from the tools' documentation; tested from macOS only |
 | Linux | `adb` is in `~/.arduino15/packages/arduino/tools/adb/` | Tested from macOS only |
 | Windows `.local` names | Windows may not find `<boardname>.local`, and the IP address works | Not tried on Windows |
 | App Lab and the forward | The forward may need setting again after App Lab has used the board | Not tried with App Lab open at the same time |

@@ -132,6 +132,14 @@ catch people out:
 - It is programmed with **App Lab**, not the Arduino IDE.
 - The servo library is **Arduino_HardwareServo**, not `Servo`.
 
+### Windows, macOS and Linux
+
+The guide works from Windows, macOS and Linux laptops. Where the commands differ, the
+course website shows a **Show commands for** switch at the top of the page: pick your
+system, and the page shows only its commands. On Windows, type the commands in
+**PowerShell**, which opens in the **Terminal** app, not in the older Command Prompt.
+Commands that are the same everywhere, such as `adb` and `git`, are shown once.
+
 ### Arduino's documentation
 
 This guide covers what the course's arm needs. Arduino's own pages go further, and each

@@ -122,6 +122,20 @@ const next = nextChapter && { href: `${home}${nextChapter.slug}/`, label: `Chapt
       animations.forEach((video) => watcher.observe(video));
     }
 
+    // "Show commands for": start with the system picked last time, or this computer's, and
+    // remember a new choice for the other pages.
+    const systems = document.querySelectorAll<HTMLInputElement>('.os-switch input[name="os"]');
+    if (systems.length) {
+      const guess = /Mac/.test(navigator.platform) ? "macos" : /Linux/.test(navigator.platform) && !/Android/.test(navigator.userAgent) ? "linux" : "windows";
+      let saved: string | null = null;
+      try { saved = localStorage.getItem("os"); } catch {}
+      const pick = [...systems].find((input) => input.value === (saved ?? guess));
+      if (pick) pick.checked = true;
+      systems.forEach((input) => input.addEventListener("change", () => {
+        try { localStorage.setItem("os", input.value); } catch {}
+      }));
+    }
+
     // Copy buttons on code blocks.
     document.querySelector(".prose-ch")!.addEventListener("click", async (event) => {
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-copy]");

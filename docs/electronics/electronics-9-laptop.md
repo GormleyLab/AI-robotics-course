@@ -33,26 +33,63 @@ be online for GitHub and for the agent.
 
 ## Step 25: Make a project folder
 
-1. Make a folder for your team's apps on your laptop, for example `robot-arm`, somewhere
-   that is backed up.
+1. Make a folder for your team's apps on your laptop, called `robot-arm`, in your home
+   folder, and go into it:
+
+   <!-- os: windows -->
+
+   Windows (PowerShell):
+
+   ```powershell
+   mkdir $HOME\robot-arm
+   cd $HOME\robot-arm
+   ```
+
+   This makes `C:\Users\<you>\robot-arm`. Keep it out of **Documents**, **Desktop** and
+   other folders that OneDrive copies to the cloud: OneDrive and Git (Step 28) both try to
+   manage the files and get in each other's way. GitHub (Step 29) keeps the backup.
+
+   <!-- /os -->
+
+   <!-- os: macos linux -->
+
+   macOS and Linux:
+
+   ```bash
+   mkdir ~/robot-arm
+   cd ~/robot-arm
+   ```
+
+   <!-- /os -->
+
 2. Put your apps in it, one folder per app:
    - **The guide's apps:** download them from the guide's [`apps/`](apps/) folder on
      GitHub and copy the ones you need, such as `arm` and `blink`, into `robot-arm`.
    - **An app that so far exists only on the board,** such as one you made in App Lab:
      in a terminal in `robot-arm`, copy it from the board, then delete its `.cache`
-     folder. On macOS and Linux:
+     folder:
+
+     <!-- os: windows -->
+
+     Windows (PowerShell):
+
+     ```powershell
+     adb pull /home/arduino/ArduinoApps/<name> .
+     Remove-Item -Recurse -Force <name>\.cache
+     ```
+
+     <!-- /os -->
+
+     <!-- os: macos linux -->
+
+     macOS and Linux:
 
      ```bash
      adb pull /home/arduino/ArduinoApps/<name> .
      rm -rf <name>/.cache
      ```
 
-     On Windows (PowerShell):
-
-     ```powershell
-     adb pull /home/arduino/ArduinoApps/<name> .
-     Remove-Item -Recurse -Force <name>\.cache
-     ```
+     <!-- /os -->
 
      `.cache` holds what the board built from the app, about 14 MB for `blink`. It
      belongs to the board, and copying it back could break the app.
@@ -153,14 +190,55 @@ Every team member does this step on their own laptop.
 
 1. Install both:
 
-   | System | Git | GitHub CLI |
-   |---|---|---|
-   | macOS | `xcode-select --install` (Apple's command line tools, which include Git) | `brew install gh` if you have [Homebrew](https://brew.sh/), otherwise the installer from [cli.github.com](https://cli.github.com/) |
-   | Windows | `winget install --id Git.Git -e` | `winget install --id GitHub.cli -e` |
-   | Linux (Debian, Ubuntu) | `sudo apt install git` | The instructions at [cli.github.com](https://cli.github.com/) |
+   <!-- os: windows -->
 
-   On Windows, close the terminal and open a new one afterwards, so that it finds the
-   new commands.
+   Windows (PowerShell):
+
+   ```powershell
+   winget install --id Git.Git -e
+   winget install --id GitHub.cli -e
+   ```
+
+   `winget` comes with Windows 11 and recent Windows 10. If PowerShell doesn't recognize
+   it, download the installers instead: Git from [git-scm.com](https://git-scm.com/) and
+   the GitHub CLI from [cli.github.com](https://cli.github.com/). The Git installer asks
+   many questions; the defaults are fine.
+
+   <!-- /os -->
+
+   <!-- os: macos -->
+
+   macOS:
+
+   ```bash
+   xcode-select --install
+   ```
+
+   This installs Apple's command line tools, which include Git. Then install the GitHub
+   CLI: `brew install gh` if you have [Homebrew](https://brew.sh/), otherwise the
+   installer from [cli.github.com](https://cli.github.com/).
+
+   <!-- /os -->
+
+   <!-- os: linux -->
+
+   Linux (Debian, Ubuntu):
+
+   ```bash
+   sudo apt install git
+   ```
+
+   For the GitHub CLI, follow the instructions at [cli.github.com](https://cli.github.com/).
+
+   <!-- /os -->
+
+   Then **close the terminal and open a new one**, so that it finds the new commands, and
+   check them:
+
+   ```bash
+   git --version
+   gh --version
+   ```
 
 2. Tell Git your name and email, which it writes into every change you save. Use the
    email of your GitHub account:
@@ -238,6 +316,7 @@ nothing to commit, working tree clean
    in it from now on:
 
    ```bash
+   cd ~
    gh repo clone <owner>/robot-arm
    cd robot-arm
    ```
@@ -304,25 +383,38 @@ course doesn't provide one:
 | Reads | `CLAUDE.md` | `AGENTS.md` |
 | In VS Code and Cursor | Anthropic's **Claude Code** extension | OpenAI's **Codex** extension |
 
-Both run in a terminal, in your project folder. Both ask before running a command or
-changing a file, depending on the permission mode you choose.
+**Cursor**, an editor built on VS Code, also has a coding agent of its own and is a
+useful choice if you prefer to work in an editor. This guide doesn't cover it.
+
+Claude Code and Codex both run in a terminal, in your project folder. Both ask before
+running a command or changing a file, depending on the permission mode you choose.
 
 ### Claude Code
 
-1. Install it. On macOS and Linux:
+1. Install it:
 
-   ```bash
-   curl -fsSL https://claude.ai/install.sh | bash
-   ```
+   <!-- os: windows -->
 
-   On Windows (PowerShell):
+   Windows (PowerShell):
 
    ```powershell
    irm https://claude.ai/install.ps1 | iex
    ```
 
-   Git for Windows, from Step 27, lets Claude Code use Bash on Windows; without it, it
-   uses PowerShell.
+   You don't need administrator rights. Git for Windows, from Step 27, lets Claude Code
+   use Bash on Windows; without it, it uses PowerShell.
+
+   <!-- /os -->
+
+   <!-- os: macos linux -->
+
+   macOS and Linux:
+
+   ```bash
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+   <!-- /os -->
 
 2. Open a new terminal and check it:
 
@@ -333,7 +425,7 @@ changing a file, depending on the permission mode you choose.
 3. Start it in your project folder:
 
    ```bash
-   cd robot-arm
+   cd ~/robot-arm
    claude
    ```
 
@@ -344,22 +436,37 @@ it. Use a mode that asks before it runs commands while you work with the arm.
 
 ### Codex
 
-1. Install it. On macOS and Linux:
+1. Install it:
 
-   ```bash
-   curl -fsSL https://chatgpt.com/codex/install.sh | sh
-   ```
+   <!-- os: windows -->
 
-   On Windows (PowerShell):
+   Windows (PowerShell):
 
    ```powershell
    powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
    ```
 
+   `-ExecutionPolicy ByPass` lets this one install script run. It doesn't change your
+   Windows settings.
+
+   <!-- /os -->
+
+   <!-- os: macos linux -->
+
+   macOS and Linux:
+
+   ```bash
+   curl -fsSL https://chatgpt.com/codex/install.sh | sh
+   ```
+
+   <!-- /os -->
+
+   Then open a new terminal.
+
 2. Start it in your project folder, with network access switched on in its sandbox:
 
    ```bash
-   cd robot-arm
+   cd ~/robot-arm
    codex -c sandbox_workspace_write.network_access=true
    ```
 
@@ -369,6 +476,9 @@ Codex runs commands in a **sandbox** that has no network access. `adb` talks to 
 server on your laptop through a network connection, so in the sandbox every `adb`
 command fails with `Operation not permitted`. The `-c` setting allows network access.
 **/permissions** inside Codex chooses what it may do without asking.
+
+> **TO CONFIRM:** that Codex's sandbox on Windows, which works differently from the one on
+> macOS, also needs this setting, and accepts it.
 
 **Check:** the agent starts in `robot-arm` and answers when you ask it what the folder
 contains.
@@ -437,7 +547,7 @@ wants the agent to follow. Commit it after each change.
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| `adb: command not found` | The short name isn't set | Set it ([Chapter 8, Step 21](electronics-8-ssh.md#step-21-log-in-over-the-usb-cable)) |
+| `adb: command not found`, or on Windows `The term 'adb' is not recognized` | `adb`'s folder isn't on the PATH | Add it ([Chapter 8, Step 21](electronics-8-ssh.md#step-21-log-in-over-the-usb-cable)), then open a new terminal |
 | `adb: no devices/emulators found` | The board isn't connected, or the cable only carries power | Plug it in with a data cable. Check with `adb devices` |
 | `app restart` gives up with `app "<name>" is running` | It sometimes does | Use `app stop`, then `app start` |
 | The board runs the old code | The app wasn't copied, or wasn't started again | `adb push` it, then stop and start it |
@@ -446,7 +556,9 @@ wants the agent to follow. Commit it after each change.
 | `git status` lists `.cache` folders | `.gitignore` is missing or misspelt | Make it as in Step 28. The name starts with a dot |
 | `git push` is refused | A teammate pushed first | `git pull`, then `git push` |
 | `git commit` asks who you are | Git doesn't know your name and email | Do Step 27, step 2 |
-| `claude` or `codex`: command not found | The terminal was open during the install | Open a new terminal |
+| `claude` or `codex`: command not found, or `not recognized` on Windows | The terminal was open during the install | Open a new terminal |
+| Windows: `winget` is not recognized | An older Windows 10 | Use the installers from git-scm.com and cli.github.com (Step 27) |
+| Windows: Git reports files it can't lock or that changed by themselves | The project is in a folder that OneDrive syncs | Clone it again into `C:\Users\<you>\robot-arm` (Step 25) |
 | Codex: `adb` fails with `Operation not permitted` | Its sandbox blocks network access | Start Codex with `-c sandbox_workspace_write.network_access=true` (Step 31) |
 | The monitor shows nothing to the agent | It ran `monitor` without holding its input open | Point it to the monitor command in `AGENTS.md` |
 
@@ -454,8 +566,7 @@ wants the agent to follow. Commit it after each change.
 
 | Item | What the guide assumes | Why it's open |
 |---|---|---|
-| Windows | The `adb`, Git and agent commands work in PowerShell, and Codex's sandbox behaves as on macOS | Tested from macOS only |
-| Cursor's agent | It reads `AGENTS.md` and follows it as Claude Code and Codex did | Not tried |
+| Windows | The PowerShell commands, `winget` installs and the PATH change work as written, and Codex's sandbox needs the same setting as on macOS | Written from the tools' documentation; tested from macOS only |
 | App Lab open at the same time | Copying from the laptop doesn't disturb App Lab | Not checked |
 | Codex network setting | It has to be given on the command line each time | A setting in the project's `.codex/config.toml` was not picked up |
 
