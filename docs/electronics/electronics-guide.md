@@ -22,7 +22,7 @@ from a sketch, from Python and from the command line. It follows on from the
 6. [Programming the motors](electronics-6-programming.md): Steps 14–17, pulses, acceleration, homing, the servo
 7. [Python control with the Bridge](electronics-7-python.md): Steps 18–20, the arm app
 8. [SSH and the command line](electronics-8-ssh.md): Steps 21–24, log in over USB and run apps from a terminal
-9. [Working from your laptop](electronics-9-laptop.md): Steps 25–27, edit in any editor, copy over USB, let an AI agent run the loop
+9. [Working from your laptop](electronics-9-laptop.md): Steps 25–32, edit in any editor, copy over USB, share with Git and GitHub, install Claude Code or Codex and let it run the loop
 
 ---
 

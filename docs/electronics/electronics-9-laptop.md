@@ -13,14 +13,12 @@ run it. This has several advantages:
 
 - You use the editor you already know.
 - Your work is safe on your laptop, even if a board is swapped or reset.
-- An **AI coding agent** on your laptop can make changes and run them on the board for
-  you (Step 27).
+- Your team can share the code through **Git and GitHub** (Steps 27–30).
+- An **AI coding agent** on your laptop, such as Claude Code or Codex, can make changes
+  and run them on the board for you (Steps 31–32).
 
-Everything goes over the USB cable, so the board needs no internet. Only the agent needs
-the laptop to be online.
-
-> **Coming later:** this chapter will also cover keeping your team's code in Git and
-> GitHub, and installing Claude Code and Codex.
+Everything goes over the USB cable, so the board needs no internet. The laptop needs to
+be online for GitHub and for the agent.
 
 ## What you need
 
@@ -28,6 +26,10 @@ the laptop to be online.
   [Chapter 8, Step 21](electronics-8-ssh.md#step-21-log-in-over-the-usb-cable), steps 1
   to 3. This chapter doesn't need SSH.
 - An editor. Any editor that can open a folder works.
+- For Steps 27–30, your own free [GitHub](https://github.com/) account. Every team member
+  needs one.
+- For Steps 31–32, your own Claude or ChatGPT account, for the agent you choose
+  (Step 31). The course doesn't provide these accounts.
 
 ## Step 25: Make a project folder
 
@@ -142,31 +144,262 @@ file on your laptop, delete the old one on the board too, for example
 > **Caution:** Starting the `arm` app moves the arm. Check that it is clear before you
 > start it.
 
-## Step 27: Let an AI agent run the loop
+## Step 27: Install Git and the GitHub CLI
 
-An AI coding agent, such as Cursor's agent, Claude Code or Codex, runs on your laptop. It
-reads and edits the files in your project folder and runs commands in your terminal, so
-it can do Step 26 itself: change the code, copy it, start it, and read what it prints.
-It needs to be told how to reach the board, and what the hardware is. Agents look for
-those instructions in a file called `AGENTS.md` in the project folder.
+**Git** keeps the history of your project folder: every saved version, who changed what,
+and a way back when a change breaks something. **GitHub** keeps a copy online that the
+whole team shares. The **GitHub CLI**, `gh`, signs you in to GitHub from the terminal.
+Every team member does this step on their own laptop.
 
-1. Copy the guide's starter files, [`laptop-project/AGENTS.md`](laptop-project/AGENTS.md)
-   and [`laptop-project/CLAUDE.md`](laptop-project/CLAUDE.md), into `robot-arm`.
-   Codex and Cursor read `AGENTS.md`. Claude Code reads `CLAUDE.md`, which contains only
-   `@AGENTS.md`, telling it to read that file.
-2. Open `AGENTS.md` and replace `<replace this with the full path to adb>` with the full
-   path you found in Chapter 8, Step 21, for example
-   `/Users/<you>/Library/Arduino15/packages/arduino/tools/adb/32.0.0/adb` on a Mac.
-   The agent doesn't know your short name for `adb`.
-3. Open your agent in the `robot-arm` folder and ask it:
+1. Install both:
+
+   | System | Git | GitHub CLI |
+   |---|---|---|
+   | macOS | `xcode-select --install` (Apple's command line tools, which include Git) | `brew install gh` if you have [Homebrew](https://brew.sh/), otherwise the installer from [cli.github.com](https://cli.github.com/) |
+   | Windows | `winget install --id Git.Git -e` | `winget install --id GitHub.cli -e` |
+   | Linux (Debian, Ubuntu) | `sudo apt install git` | The instructions at [cli.github.com](https://cli.github.com/) |
+
+   On Windows, close the terminal and open a new one afterwards, so that it finds the
+   new commands.
+
+2. Tell Git your name and email, which it writes into every change you save. Use the
+   email of your GitHub account:
+
+   ```bash
+   git config --global user.name "Your Name"
+   git config --global user.email "you@example.com"
+   ```
+
+3. Sign in to GitHub:
+
+   ```bash
+   gh auth login
+   ```
+
+   Answer its questions: **GitHub.com**, **HTTPS**, **Yes** to authenticating Git with
+   your GitHub credentials, and **Login with a web browser**. It shows a code, opens
+   GitHub in your browser, and asks you to type the code there.
+
+**Check:** `gh auth status` says that you are logged in to github.com with your account.
+
+## Step 28: Put the project in Git
+
+One team member does this, in the project folder from Step 25.
+
+1. Make a file called `.gitignore` in `robot-arm`, with this in it:
+
+   ```text
+   # Build files the board makes. They belong on the board, not in Git.
+   .cache/
+   # Secrets such as API keys.
+   .env
+   ```
+
+   Git leaves out anything listed here. Later in the course your Python code will need
+   an API key for the language model. Keep it in a file called `.env`, never in your
+   code: a key pushed to GitHub can be copied and used by anyone who sees it.
+
+2. Start the history and save the first version, which Git calls a **commit**:
+
+   ```bash
+   git init -b main
+   git add .
+   git commit -m "Start the project"
+   ```
+
+   ```text
+   Initialized empty Git repository in .../robot-arm/.git/
+   ...
+   ```
+
+**Check:**
+
+```bash
+git status
+```
+
+```text
+On branch main
+nothing to commit, working tree clean
+```
+
+## Step 29: Share it on GitHub
+
+1. The same team member creates a private repository on GitHub from the folder and
+   uploads it:
+
+   ```bash
+   gh repo create robot-arm --private --source=. --push
+   ```
+
+2. On the repository's page on github.com, open **Settings > Collaborators** and add
+   each teammate by their GitHub username. They get an email invitation to accept.
+3. Each teammate then downloads their own copy, which Git calls a **clone**, and works
+   in it from now on:
+
+   ```bash
+   gh repo clone <owner>/robot-arm
+   cd robot-arm
+   ```
+
+   `<owner>` is the GitHub username of the team member who created the repository.
+
+**Check:** the repository's page on github.com shows your apps and `.gitignore`, with no
+`.cache` folders.
+
+The repository belongs to the team member who created it, in their own GitHub account.
+
+## Step 30: Work as a team
+
+Each teammate has a copy of the project on their laptop, and GitHub has the shared one.
+Git moves changes between them.
+
+1. **At the start of every session,** get your teammates' changes:
+
+   ```bash
+   git pull
+   ```
+
+   If someone changed an app, copy it to the board before you run it (Step 26).
+
+2. **When a change works on the board,** save it and share it:
+
+   ```bash
+   git add -A
+   git commit -m "Home J2 before every move"
+   git push
+   ```
+
+   The message says what the change does, so your team can find it later. `git status`
+   shows what you have changed since the last commit, and `git diff` shows the changes
+   line by line.
+
+**Check:** your commit appears on the repository's page on github.com, under
+**Commits**.
+
+Two things catch people out:
+
+- `git push` sends your commits to **GitHub**. `adb push` copies an app to the
+  **board**. They are not related, and you often need both.
+- If `git push` is refused because the remote contains work that you do not have
+  locally, a teammate pushed first. Run `git pull`, then `git push` again. If `git pull`
+  reports a **conflict**, you and a teammate changed the same lines. Git marks both
+  versions in the file between `<<<<<<<` and `>>>>>>>`. Keep the right one, delete the
+  markers, then `git add -A` and `git commit`. An AI agent (Step 31) can do this for you,
+  and a TA can help.
+
+> **Caution:** Commit before you ask an AI agent for a big change. If the change goes
+> wrong, `git restore .` puts every file back as it was at your last commit. (Files the
+> agent created stay; delete them yourself.)
+
+## Step 31: Install an AI agent
+
+The course has instructions for two agents. You need one, with your own account; the
+course doesn't provide one:
+
+| | Claude Code | Codex |
+|---|---|---|
+| Made by | Anthropic | OpenAI |
+| Account | A paid Claude plan (Pro or higher) or an Anthropic Console account. The free Claude plan doesn't include Claude Code | A ChatGPT account. The Free plan includes Codex, with lower limits than the paid plans |
+| Reads | `CLAUDE.md` | `AGENTS.md` |
+| In VS Code and Cursor | Anthropic's **Claude Code** extension | OpenAI's **Codex** extension |
+
+Both run in a terminal, in your project folder. Both ask before running a command or
+changing a file, depending on the permission mode you choose.
+
+### Claude Code
+
+1. Install it. On macOS and Linux:
+
+   ```bash
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+   On Windows (PowerShell):
+
+   ```powershell
+   irm https://claude.ai/install.ps1 | iex
+   ```
+
+   Git for Windows, from Step 27, lets Claude Code use Bash on Windows; without it, it
+   uses PowerShell.
+
+2. Open a new terminal and check it:
+
+   ```bash
+   claude --version
+   ```
+
+3. Start it in your project folder:
+
+   ```bash
+   cd robot-arm
+   claude
+   ```
+
+   The first time, it asks you to log in, in your browser.
+
+The bottom of Claude Code's screen shows its **permission mode**. **Shift+Tab** changes
+it. Use a mode that asks before it runs commands while you work with the arm.
+
+### Codex
+
+1. Install it. On macOS and Linux:
+
+   ```bash
+   curl -fsSL https://chatgpt.com/codex/install.sh | sh
+   ```
+
+   On Windows (PowerShell):
+
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
+   ```
+
+2. Start it in your project folder, with network access switched on in its sandbox:
+
+   ```bash
+   cd robot-arm
+   codex -c sandbox_workspace_write.network_access=true
+   ```
+
+   The first time, choose **Sign in with ChatGPT**.
+
+Codex runs commands in a **sandbox** that has no network access. `adb` talks to its own
+server on your laptop through a network connection, so in the sandbox every `adb`
+command fails with `Operation not permitted`. The `-c` setting allows network access.
+**/permissions** inside Codex chooses what it may do without asking.
+
+**Check:** the agent starts in `robot-arm` and answers when you ask it what the folder
+contains.
+
+## Step 32: Let the agent run the loop
+
+The agent reads and edits the files in your project folder and runs commands, so it can
+do Step 26 itself: change the code, copy it, start it, and read what it prints. It needs
+to be told how to reach the board, and what the hardware is.
+
+1. Copy the guide's starter files,
+   [`laptop-project/AGENTS.md`](laptop-project/AGENTS.md) and
+   [`laptop-project/CLAUDE.md`](laptop-project/CLAUDE.md), into `robot-arm`. Codex reads
+   `AGENTS.md`. Claude Code reads `CLAUDE.md`, which contains only `@AGENTS.md`, telling
+   it to read that file.
+2. Commit them, so your teammates' agents get them too:
+
+   ```bash
+   git add AGENTS.md CLAUDE.md
+   git commit -m "Add instructions for AI agents"
+   git push
+   ```
+
+3. Start your agent in `robot-arm` (Step 31) and ask it:
 
    ```text
    Change the blink app so that it prints 'Agent' followed by the count instead of
    'Blink', run it on the board, and show me a few lines of what it prints.
    ```
 
-   Agents normally ask your permission before running a command. Read each one before
-   you allow it.
+   Read each command before you allow it.
 
 **Check:** the agent changes one line of `blink/sketch/sketch.ino`, copies and starts the
 app, and shows you what the board printed, such as:
@@ -182,8 +415,9 @@ starts. The whole request took a few minutes, most of it building the app.
 
 The starter `AGENTS.md` tells the agent:
 
-- where `adb` is, that the board has no internet, and that the laptop's files are the
-  ones to edit;
+- where App Lab keeps `adb` on each system, so it finds it on your laptop;
+- that the board has no internet, that the laptop's files are the ones to edit, and to
+  leave Git alone unless you ask;
 - the commands of Step 26, including how to read the monitor without it running forever
   (`adb shell "(sleep 12) | timeout 10 arduino-app-cli monitor"`);
 - to ask you before it starts any app other than `blink`, and to leave the board's system
@@ -192,7 +426,7 @@ The starter `AGENTS.md` tells the agent:
   libraries, and the Bridge rules from [Chapter 7](electronics-7-python.md).
 
 Add to it as your project grows: what each of your apps does, and the rules your team
-wants the agent to follow.
+wants the agent to follow. Commit it after each change.
 
 > **Caution:** An agent can start an app that moves the arm. The starter file tells it
 > to ask you first, but you are still responsible for what it runs. Read its changes
@@ -203,26 +437,38 @@ wants the agent to follow.
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| `adb: command not found`, or the agent can't find `adb` | The short name isn't set, or the path in `AGENTS.md` is wrong | Set the short name ([Chapter 8, Step 21](electronics-8-ssh.md#step-21-log-in-over-the-usb-cable)). Check the path in `AGENTS.md` |
+| `adb: command not found` | The short name isn't set | Set it ([Chapter 8, Step 21](electronics-8-ssh.md#step-21-log-in-over-the-usb-cable)) |
 | `adb: no devices/emulators found` | The board isn't connected, or the cable only carries power | Plug it in with a data cable. Check with `adb devices` |
 | `app restart` gives up with `app "<name>" is running` | It sometimes does | Use `app stop`, then `app start` |
 | The board runs the old code | The app wasn't copied, or wasn't started again | `adb push` it, then stop and start it |
 | A file you deleted is still used on the board | `adb push` doesn't delete files | Delete it on the board with `adb shell rm` |
 | `start` fails with a compile error | A mistake in the sketch | Read the start output from the bottom up for a line containing `error` |
+| `git status` lists `.cache` folders | `.gitignore` is missing or misspelt | Make it as in Step 28. The name starts with a dot |
+| `git push` is refused | A teammate pushed first | `git pull`, then `git push` |
+| `git commit` asks who you are | Git doesn't know your name and email | Do Step 27, step 2 |
+| `claude` or `codex`: command not found | The terminal was open during the install | Open a new terminal |
+| Codex: `adb` fails with `Operation not permitted` | Its sandbox blocks network access | Start Codex with `-c sandbox_workspace_write.network_access=true` (Step 31) |
 | The monitor shows nothing to the agent | It ran `monitor` without holding its input open | Point it to the monitor command in `AGENTS.md` |
 
 ## Open items
 
 | Item | What the guide assumes | Why it's open |
 |---|---|---|
-| Windows | The `adb` commands, and the quoted monitor command in `AGENTS.md`, work in PowerShell | Tested from macOS only |
-| Cursor and Codex | They read `AGENTS.md` and follow it as Claude Code did | Only Claude Code was tried |
+| Windows | The `adb`, Git and agent commands work in PowerShell, and Codex's sandbox behaves as on macOS | Tested from macOS only |
+| Cursor's agent | It reads `AGENTS.md` and follows it as Claude Code and Codex did | Not tried |
 | App Lab open at the same time | Copying from the laptop doesn't disturb App Lab | Not checked |
-| Git and GitHub | | To be written |
-| Installing Claude Code and Codex | | To be written |
+| Codex network setting | It has to be given on the command line each time | A setting in the project's `.codex/config.toml` was not picked up |
 
 ## Sources
 
 - Arduino, [Agentic AI Development on UNO Q](https://docs.arduino.cc/tutorials/uno-q/ai-coding-agents/): running an agent on the host computer that works on the board through `adb`, with an `AGENTS.md` that tells it so.
 - Arduino, [Manage Apps Using Arduino App CLI](https://docs.arduino.cc/software/app-lab/cli/cli/): `adb push` and `pull`, and the app commands.
-- Run on a course board from a Mac, over USB with App Lab's `adb` 32.0.0 and App CLI 0.14.1: the copy, stop, start and monitor loop with `blink`, and the agent request in Step 27 with Claude Code and the starter `AGENTS.md`. In that run `app restart` gave up once with `app "blink" is running`, and `app start` then worked.
+- Anthropic, Claude Code [setup](https://code.claude.com/docs/en/setup) and [quickstart](https://code.claude.com/docs/en/quickstart): install commands, the accounts that include Claude Code, logging in; [memory](https://code.claude.com/docs/en/memory): `CLAUDE.md` and importing `AGENTS.md`. Read 27 November 2026.
+- OpenAI, [Codex CLI](https://learn.chatgpt.com/docs/codex/cli), [pricing](https://learn.chatgpt.com/docs/pricing) and [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md): install commands, signing in, the plans that include Codex, how it reads `AGENTS.md`. Read 27 November 2026.
+- GitHub CLI manual, [`gh auth login`](https://cli.github.com/manual/gh_auth_login) and [`gh repo create`](https://cli.github.com/manual/gh_repo_create).
+- Run on a course board from a Mac, over USB with App Lab's `adb` 32.0.0 and App CLI 0.14.1:
+  - the copy, stop, start and monitor loop with `blink`;
+  - the agent request in Step 32 with Claude Code (in that run `app restart` gave up once with `app "blink" is running`, and `app start` then worked);
+  - the starter `AGENTS.md` with no path filled in: Claude Code found App Lab's `adb` and listed the board's apps;
+  - Codex CLI 0.169.0: `adb` failed with `Operation not permitted` in its default sandbox and in `workspace-write`, and worked with `-c sandbox_workspace_write.network_access=true`;
+  - the `.gitignore` and first commit of Step 28, in a scratch folder. `gh repo create` was not run, so as not to create a repository.

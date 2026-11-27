@@ -12,14 +12,23 @@ You run on this computer. The board is reached only through `adb`, over the cabl
 
 ## Reaching the board
 
-- `adb` is not on the PATH. Its full path on this computer is:
+- Use the `adb` that Arduino App Lab installed. It is usually not on the PATH; find it
+  in App Lab's folder, where `<version>` is a folder such as `32.0.0`:
 
-  ADB = <replace this with the full path to adb>
+  | System | Path |
+  |---|---|
+  | macOS | `~/Library/Arduino15/packages/arduino/tools/adb/<version>/adb` |
+  | Windows | `%LOCALAPPDATA%\Arduino15\packages\arduino\tools\adb\<version>\adb.exe` |
+  | Linux | `~/.arduino15/packages/arduino/tools/adb/<version>/adb` |
 
-  Use that path wherever these instructions say `adb`.
+  Use its full path wherever these instructions say `adb`. Don't use another copy of
+  `adb`: two different versions stop each other's server.
 - The board has no internet connection. Don't try to install anything on it.
 - The files in this folder are the master copy. Edit them here, never on the board, then
   copy the app to the board to run it.
+- This folder is a Git repository that the team shares on GitHub. Don't commit, push or
+  pull unless the student asks. Never put API keys or passwords in a committed file:
+  they go in `.env`, which Git ignores.
 
 ## Commands
 

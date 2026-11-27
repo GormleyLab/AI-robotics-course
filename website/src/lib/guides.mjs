@@ -87,7 +87,7 @@ export const guides = {
         file: "electronics-9-laptop.md",
         number: 9,
         title: "Working from your laptop",
-        blurb: "Keep your apps on your laptop, edit them in any editor, run them on the board over USB, and let an AI agent do the same.",
+        blurb: "Keep your apps on your laptop, edit them in any editor, run them on the board over USB, share them with Git and GitHub, and let Claude Code or Codex do the same.",
       },
     ],
   },
