@@ -568,6 +568,8 @@ wants the agent to follow. Commit it after each change.
 |---|---|---|
 | `adb: command not found`, or on Windows `The term 'adb' is not recognized` | `adb`'s folder isn't on the PATH | Add it ([Chapter 8, Step 21](electronics-8-ssh.md#step-21-log-in-over-the-usb-cable)), then open a new terminal |
 | `adb: no devices/emulators found` | The board isn't connected, or the cable only carries power | Plug it in with a data cable. Check with `adb devices` |
+| A copy stops halfway, and then `adb` finds no devices | The USB connection to the board dropped. It comes back by itself within a few seconds | Run `adb devices` until the board is listed, then run the copy again. If App Lab is open, close and reopen it |
+| App Lab shows **Failed** when you click Stop, or its Serial Monitor stays empty | App Lab lost its connection to the board, for example when the USB connection dropped | Close App Lab and open it again |
 | `app restart` gives up with `app "<name>" is running` | It sometimes does | Use `app stop`, then `app start` |
 | The board runs the old code | The app wasn't copied, or wasn't started again | `adb push` it, then stop and start it |
 | A file you deleted is still used on the board | `adb push` doesn't delete files | Delete it on the board with `adb shell rm` |
@@ -582,14 +584,6 @@ wants the agent to follow. Commit it after each change.
 | Codex: `adb` fails with `failed to start daemon` (Windows) | `adb`'s server isn't running, and Codex's sandbox can't start it | Run `adb start-server` in a terminal outside Codex, then ask again (Step 31) |
 | The monitor shows nothing to the agent | It ran `monitor` without holding its input open | Point it to the monitor command in `AGENTS.md` |
 
-## Open items
-
-| Item | What the guide assumes | Why it's open |
-|---|---|---|
-| Windows | The `winget` installs and the Claude Code install command work as written | Written from the tools' documentation; Git, the GitHub CLI and Claude Code were already installed on the Windows PC used for testing |
-| App Lab open at the same time | Copying from the laptop doesn't disturb App Lab | Not checked |
-| Codex network setting | It has to be given on the command line each time | A setting in the project's `.codex/config.toml` was not picked up |
-
 ## Sources
 
 - Arduino, [Agentic AI Development on UNO Q](https://docs.arduino.cc/tutorials/uno-q/ai-coding-agents/): running an agent on the host computer that works on the board through `adb`, with an `AGENTS.md` that tells it so.
@@ -601,7 +595,7 @@ wants the agent to follow. Commit it after each change.
   - the copy, stop, start and monitor loop with `blink`;
   - the agent request in Step 32 with Claude Code (in that run `app restart` gave up once with `app "blink" is running`, and `app start` then worked);
   - the starter `AGENTS.md` with no path filled in: Claude Code found App Lab's `adb` and listed the board's apps;
-  - Codex CLI 0.169.0: `adb` failed with `Operation not permitted` in its default sandbox and in `workspace-write`, and worked with `-c sandbox_workspace_write.network_access=true`;
+  - Codex CLI 0.169.0: `adb` failed with `Operation not permitted` in its default sandbox and in `workspace-write`, and worked with `-c sandbox_workspace_write.network_access=true`. The same setting in the project's `.codex/config.toml` was not picked up, so Step 31 gives it on the command line;
   - the `.gitignore` and first commit of Step 28, in a scratch folder. `gh repo create` was not run, so as not to create a repository.
-- Run on a course board from a Windows 11 PC, in PowerShell 7.7 with the same `adb`: Step 25's `adb pull` and `Remove-Item` with `blink`, and Step 26's copy, stop, start and monitor loop. The starter `AGENTS.md`'s monitor command printed the sketch's `Hello` lines; a plain `adb shell arduino-app-cli monitor` started from a script with no input printed nothing.
+- Run on a course board from a Windows 11 PC, in PowerShell 7.7 with the same `adb`: Step 25's `adb pull` and `Remove-Item` with `blink`, and Step 26's copy, stop, start and monitor loop. The starter `AGENTS.md`'s monitor command printed the sketch's `Hello` lines; a plain `adb shell arduino-app-cli monitor` started from a script with no input printed nothing. With App Lab open on `blink`, the loop worked and App Lab kept up: its editor showed the copied change, its Serial Monitor showed the new output, and its Stop and Run buttons worked. Twice that day the USB connection dropped in the middle of copying `blink` with its 14 MB `.cache`, and came back by itself; once the board restarted. After the drop App Lab could no longer stop the app or show its output, until it was closed and opened again. The Windows `winget` installs and the Claude Code installer were not run, because those tools were already installed on that PC.
 - Codex CLI 0.172.0 on the same Windows PC, installed with the PowerShell command in Step 31, in its `workspace-write` sandbox: the sandbox refused writes outside the project folder and connections to the internet. With `adb`'s server already running, `adb devices`, `adb push` and the starter `AGENTS.md`'s monitor command worked, with or without `-c sandbox_workspace_write.network_access=true` (which Codex accepted). With no server running, `adb` failed with `failed to start daemon` with or without the setting, and worked after `adb start-server` outside Codex.

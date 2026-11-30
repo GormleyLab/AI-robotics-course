@@ -126,9 +126,6 @@ board's SSH server, which listens on port **22**.
    starts. In VS Code or Cursor, close and reopen the editor. From now on `adb` works in
    every terminal, and an AI agent (Chapter 9) finds it too.
 
-   > **TO CONFIRM:** the Linux folder and command. The macOS ones were run on a Mac, and
-   > the Windows ones on a Windows 11 PC, both with App Lab installed.
-
 3. **Check that `adb` sees the board:**
 
    ```bash
@@ -527,12 +524,6 @@ scp -r arm arduino@<boardname>.local:ArduinoApps/
 | Copying an app off the board warns `remote stat ... failed` (`scp`) or `stat failed` (`adb pull`) for `.cache/.venv/bin/python` | Those files in the app's build folder, `.cache`, are links to a Python that exists only where the board runs the app | Nothing: the app's own files are copied. `scp` ends with an error all the same. Delete the copied `.cache` folder ([Chapter 9, Step 25](electronics-9-laptop.md#step-25-make-a-project-folder)) |
 | `app path is not valid: ... no such file or directory` | The app ID is misspelt | Check it with `arduino-app-cli app list` |
 | `monitor` shows nothing | The sketch isn't printing, or it printed before you attached | Start `monitor` first, then the app |
-
-## Open items
-
-| Item | What the guide assumes | Why it's open |
-|---|---|---|
-| Linux | `adb` is in `~/.arduino15/packages/arduino/tools/adb/` | Tested from macOS only |
 
 ## Sources
 
