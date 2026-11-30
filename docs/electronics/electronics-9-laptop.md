@@ -463,22 +463,41 @@ it. Use a mode that asks before it runs commands while you work with the arm.
 
    Then open a new terminal.
 
-2. Start it in your project folder, with network access switched on in its sandbox:
+2. Start it in your project folder:
+
+   <!-- os: windows -->
+
+   Windows (PowerShell):
+
+   ```powershell
+   cd ~/robot-arm
+   adb start-server
+   codex
+   ```
+
+   <!-- /os -->
+
+   <!-- os: macos linux -->
+
+   macOS and Linux, with network access switched on in its sandbox:
 
    ```bash
    cd ~/robot-arm
    codex -c sandbox_workspace_write.network_access=true
    ```
 
+   <!-- /os -->
+
    The first time, choose **Sign in with ChatGPT**.
 
-Codex runs commands in a **sandbox** that has no network access. `adb` talks to its own
-server on your laptop through a network connection, so in the sandbox every `adb`
-command fails with `Operation not permitted`. The `-c` setting allows network access.
-**/permissions** inside Codex chooses what it may do without asking.
-
-> **TO CONFIRM:** that Codex's sandbox on Windows, which works differently from the one on
-> macOS, also needs this setting, and accepts it.
+Codex runs commands in a **sandbox** that limits what they can reach. `adb` talks to its
+own server, a program running in the background on your laptop, through a network
+connection. On macOS the sandbox blocks that connection, so every `adb` command fails with
+`Operation not permitted`; the `-c` setting allows it. On Windows the sandbox lets `adb`
+reach a server that is already running, but `adb` can't start one from inside it: it
+fails with `failed to start daemon`. `adb start-server` starts the server outside Codex,
+and it keeps running until you restart the laptop. **/permissions** inside Codex chooses
+what it may do without asking.
 
 **Check:** the agent starts in `robot-arm` and answers when you ask it what the folder
 contains.
@@ -559,14 +578,15 @@ wants the agent to follow. Commit it after each change.
 | `claude` or `codex`: command not found, or `not recognized` on Windows | The terminal was open during the install | Open a new terminal |
 | Windows: `winget` is not recognized | An older Windows 10 | Use the installers from git-scm.com and cli.github.com (Step 27) |
 | Windows: Git reports files it can't lock or that changed by themselves | The project is in a folder that OneDrive syncs | Clone it again into `C:\Users\<you>\robot-arm` (Step 25) |
-| Codex: `adb` fails with `Operation not permitted` | Its sandbox blocks network access | Start Codex with `-c sandbox_workspace_write.network_access=true` (Step 31) |
+| Codex: `adb` fails with `Operation not permitted` (macOS) | Its sandbox blocks network access | Start Codex with `-c sandbox_workspace_write.network_access=true` (Step 31) |
+| Codex: `adb` fails with `failed to start daemon` (Windows) | `adb`'s server isn't running, and Codex's sandbox can't start it | Run `adb start-server` in a terminal outside Codex, then ask again (Step 31) |
 | The monitor shows nothing to the agent | It ran `monitor` without holding its input open | Point it to the monitor command in `AGENTS.md` |
 
 ## Open items
 
 | Item | What the guide assumes | Why it's open |
 |---|---|---|
-| Windows | The `winget` installs and the Claude Code and Codex install commands work as written, and Codex's sandbox needs the same setting as on macOS | Written from the tools' documentation. On Windows only Steps 25 and 26 were run |
+| Windows | The `winget` installs and the Claude Code install command work as written | Written from the tools' documentation; Git, the GitHub CLI and Claude Code were already installed on the Windows PC used for testing |
 | App Lab open at the same time | Copying from the laptop doesn't disturb App Lab | Not checked |
 | Codex network setting | It has to be given on the command line each time | A setting in the project's `.codex/config.toml` was not picked up |
 
@@ -584,3 +604,4 @@ wants the agent to follow. Commit it after each change.
   - Codex CLI 0.169.0: `adb` failed with `Operation not permitted` in its default sandbox and in `workspace-write`, and worked with `-c sandbox_workspace_write.network_access=true`;
   - the `.gitignore` and first commit of Step 28, in a scratch folder. `gh repo create` was not run, so as not to create a repository.
 - Run on a course board from a Windows 11 PC, in PowerShell 7.7 with the same `adb`: Step 25's `adb pull` and `Remove-Item` with `blink`, and Step 26's copy, stop, start and monitor loop. The starter `AGENTS.md`'s monitor command printed the sketch's `Hello` lines; a plain `adb shell arduino-app-cli monitor` started from a script with no input printed nothing.
+- Codex CLI 0.172.0 on the same Windows PC, installed with the PowerShell command in Step 31, in its `workspace-write` sandbox: the sandbox refused writes outside the project folder and connections to the internet. With `adb`'s server already running, `adb devices`, `adb push` and the starter `AGENTS.md`'s monitor command worked, with or without `-c sandbox_workspace_write.network_access=true` (which Codex accepted). With no server running, `adb` failed with `failed to start daemon` with or without the setting, and worked after `adb start-server` outside Codex.

@@ -23,6 +23,10 @@ You run on this computer. The board is reached only through `adb`, over the cabl
   | Linux | `~/.arduino15/packages/arduino/tools/adb/<version>/adb` |
 
   Don't use another copy of `adb`: two different versions stop each other's server.
+- If `adb` fails with `failed to start daemon` (Codex's sandbox on Windows) or
+  `Operation not permitted` (Codex's sandbox on macOS), don't work around it: stop and
+  ask the student to run `adb start-server` in a terminal outside the agent (Windows), or
+  to restart Codex with `-c sandbox_workspace_write.network_access=true` (macOS).
 - On Windows, the commands below work in PowerShell and in Git Bash.
 - The board has no internet connection. Don't try to install anything on it.
 - The files in this folder are the master copy. Edit them here, never on the board, then
