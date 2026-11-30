@@ -16,8 +16,8 @@ university Wi-Fi doesn't let a laptop reach a board, so the cable is the way in.
 in over Wi-Fi, for a network you control such as one at home, is described
 [at the end of the chapter](#logging-in-over-wi-fi).
 
-The commands in this chapter were run on a course Uno Q from a Mac, and the output shown
-is what the board printed. Board names and addresses are replaced by placeholders such as
+The commands in this chapter were run on a course Uno Q from a Mac and, in PowerShell,
+from a Windows 11 PC. The output shown is what the board printed. Board names and addresses are replaced by placeholders such as
 `<boardname>`.
 
 ## What you need
@@ -126,8 +126,8 @@ board's SSH server, which listens on port **22**.
    starts. In VS Code or Cursor, close and reopen the editor. From now on `adb` works in
    every terminal, and an AI agent (Chapter 9) finds it too.
 
-   > **TO CONFIRM:** the Windows and Linux folders and commands. Only the macOS ones were
-   > run, on a Mac with App Lab installed.
+   > **TO CONFIRM:** the Linux folder and command. The macOS ones were run on a Mac, and
+   > the Windows ones on a Windows 11 PC, both with App Lab installed.
 
 3. **Check that `adb` sees the board:**
 
@@ -159,16 +159,18 @@ board's SSH server, which listens on port **22**.
 5. **Log in:**
 
    ```bash
-   ssh -p 2222 arduino@localhost
+   ssh -p 2222 arduino@127.0.0.1
    ```
 
-   `-p 2222` is the port `adb` listens on. `localhost` means "this computer": `adb` takes
-   the connection from there to the board.
+   `-p 2222` is the port `adb` listens on. `127.0.0.1` means "this computer": `adb` takes
+   the connection from there to the board. Use the number, not the name `localhost`: on
+   Windows, `ssh` can try `localhost` by its newer IPv6 address, where `adb` isn't
+   listening, and fail.
 
 6. The first time you connect, SSH asks whether you trust this computer:
 
    ```text
-   The authenticity of host '[localhost]:2222 ([127.0.0.1]:2222)' can't be established.
+   The authenticity of host '[127.0.0.1]:2222 ([127.0.0.1]:2222)' can't be established.
    ED25519 key fingerprint is SHA256:...
    Are you sure you want to continue connecting (yes/no/[fingerprint])?
    ```
@@ -195,23 +197,21 @@ ls ArduinoApps  # your apps
 
 To leave, type `exit`. The board carries on running.
 
-The forward lasts until the cable is unplugged or `adb` restarts. If `ssh` replies
+The forward lasts until the cable is unplugged, `adb` restarts or App Lab is closed. If
+`ssh` replies
 `Connection refused`, run `adb forward tcp:2222 tcp:22` again. Steps 3 to 5 are all you
 need each time you sit down: check the board, forward the port, log in.
 
-> **Caution:** Every board answers on the same `localhost` port, so SSH sees a different
+> **Caution:** Every board answers on the same port of `127.0.0.1`, so SSH sees a different
 > board as the same computer with a changed key, and refuses to connect
 > (`REMOTE HOST IDENTIFICATION HAS CHANGED`). When you change boards, run
-> `ssh-keygen -R "[localhost]:2222"` on your computer, then log in again.
+> `ssh-keygen -R "[127.0.0.1]:2222"` on your computer, then log in again.
 
 For a quick look you can also type `adb shell`, which opens a shell on the board as the
 `arduino` user with no password. App Lab has the same thing as a button: with the board
 selected, the **Connect to the board's shell** button (a terminal icon next to the board
 name at the bottom of the window) opens a terminal already logged in to the board. SSH is
 still worth setting up: `scp`, in Step 23, needs it.
-
-> **TO CONFIRM:** the App Lab shell button, described from Arduino's documentation. Not
-> yet clicked on a course board.
 
 ## Step 22: Run apps from the command line
 
@@ -357,13 +357,13 @@ Copy a whole app from your computer to the board. This is how to install one of 
 example apps from this guide's [`apps/`](apps/) folder:
 
 ```bash
-scp -P 2222 -r arm arduino@localhost:ArduinoApps/
+scp -P 2222 -r arm arduino@127.0.0.1:ArduinoApps/
 ```
 
 Copy an app from the board to your computer, to back it up or to commit it to Git:
 
 ```bash
-scp -P 2222 -r arduino@localhost:ArduinoApps/arm .
+scp -P 2222 -r arduino@127.0.0.1:ArduinoApps/arm .
 ```
 
 `-r` means "the folder and everything in it". Note that `scp` takes the port as a
@@ -432,7 +432,7 @@ computer prove who it is instead.
    Windows (PowerShell), which has no `ssh-copy-id`:
 
    ```powershell
-   type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -p 2222 arduino@localhost "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+   type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -p 2222 arduino@127.0.0.1 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
    ```
 
    <!-- /os -->
@@ -442,20 +442,17 @@ computer prove who it is instead.
    macOS and Linux:
 
    ```bash
-   ssh-copy-id -p 2222 arduino@localhost
+   ssh-copy-id -p 2222 arduino@127.0.0.1
    ```
 
    <!-- /os -->
 
 3. Enter the password one last time.
 
-**Check:** `ssh -p 2222 arduino@localhost` now logs in without asking for a password.
+**Check:** `ssh -p 2222 arduino@127.0.0.1` now logs in without asking for a password.
 
 The key is stored on the board, so it works for every way of logging in to that board,
 over the cable or over Wi-Fi. Repeat these steps for each board you use.
-
-> **TO CONFIRM:** the Windows command. Key login itself was tested from a Mac, over the
-> USB cable.
 
 ## Logging in over Wi-Fi
 
@@ -501,13 +498,12 @@ chosen during setup.
 The address can change when the board reconnects to the network, so check it again if it
 stops working. Name lookups can also fail for a while on a network where they normally
 work. It happened once while this guide was being tested, and the IP address still
-worked. Windows doesn't always look up `.local` names; if it can't find the board, use
-the IP address.
-
-> **TO CONFIRM:** whether Windows finds `<boardname>.local`. Not yet tried on Windows.
+worked. Windows 11 found the board by name when this guide was tested; older versions of
+Windows don't always look up `.local` names. If yours can't find the board, use the IP
+address.
 
 Over Wi-Fi, `ssh` and `scp` need no port: leave out `-p 2222` and `-P 2222`, and use
-`<boardname>.local` or the IP address in place of `localhost`. For example:
+`<boardname>.local` or the IP address in place of `127.0.0.1`. For example:
 
 ```bash
 scp -r arm arduino@<boardname>.local:ArduinoApps/
@@ -520,13 +516,15 @@ scp -r arm arduino@<boardname>.local:ArduinoApps/
 | `adb: command not found`, or on Windows `The term 'adb' is not recognized` | `adb`'s folder isn't on the PATH, or the terminal was open when you added it | Do Step 21, steps 1 and 2, then open a new terminal |
 | `adb server version (...) doesn't match this client (...); killing...` | Another copy of `adb` is installed, such as Android's, and the two stop each other's server | Use App Lab's copy: remove the other, or put App Lab's folder first in the PATH |
 | `adb devices` lists nothing | Charge-only cable, or the board isn't plugged in | Use a USB-C data cable, the one that works with App Lab |
-| `ssh: connect to host localhost port 2222: Connection refused` | The port isn't forwarded: the cable was unplugged or `adb` restarted | Run `adb forward tcp:2222 tcp:22` again |
+| `ssh: connect to host 127.0.0.1 port 2222: Connection refused` | The port isn't forwarded: the cable was unplugged, `adb` restarted or App Lab was closed | Run `adb forward tcp:2222 tcp:22` again |
+| `banner exchange: Connection to UNKNOWN port -1: Connection refused` (Windows) | The command says `localhost`, and `ssh` tried its IPv6 address, where `adb` doesn't listen | Use `127.0.0.1` in place of `localhost`, as in Step 21 |
 | `Connection closed by 127.0.0.1 port 2222` | The board's SSH server is off, because network mode is off | Run `adb shell`, then `arduino-app-cli system network-mode enable` on the board. It asks for the password. Type `exit` and log in again |
-| `REMOTE HOST IDENTIFICATION HAS CHANGED` for `[localhost]:2222` | You switched to another board | Run `ssh-keygen -R "[localhost]:2222"`, then connect again |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` for `[127.0.0.1]:2222` | You switched to another board | Run `ssh-keygen -R "[127.0.0.1]:2222"`, then connect again |
 | `Permission denied, please try again` | Wrong password, or the board was set up with a different one | The user is `arduino` and the password is `iloverobots`. If that fails, the board was given another password at setup |
 | `Could not resolve hostname <boardname>.local` (Wi-Fi) | The network doesn't pass on `.local` names, the name is wrong, or Windows doesn't look them up | Use the IP address. Check the name in App Lab |
 | `Connection timed out` or `No route to host` (Wi-Fi) | Your computer and the board are on different networks, or the network keeps devices apart | Join the same Wi-Fi, or use the USB cable |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` for `<boardname>.local` | The board was re-flashed or renamed since you last connected | Run `ssh-keygen -R <boardname>.local`, then connect again |
+| Copying an app off the board warns `remote stat ... failed` (`scp`) or `stat failed` (`adb pull`) for `.cache/.venv/bin/python` | Those files in the app's build folder, `.cache`, are links to a Python that exists only where the board runs the app | Nothing: the app's own files are copied. `scp` ends with an error all the same. Delete the copied `.cache` folder ([Chapter 9, Step 25](electronics-9-laptop.md#step-25-make-a-project-folder)) |
 | `app path is not valid: ... no such file or directory` | The app ID is misspelt | Check it with `arduino-app-cli app list` |
 | `monitor` shows nothing | The sketch isn't printing, or it printed before you attached | Start `monitor` first, then the app |
 
@@ -534,10 +532,7 @@ scp -r arm arduino@<boardname>.local:ArduinoApps/
 
 | Item | What the guide assumes | Why it's open |
 |---|---|---|
-| Windows | `adb` is in `%LOCALAPPDATA%\Arduino15\packages\arduino\tools\adb\`, the PATH command works, App Lab installs any USB driver `adb` needs, and `ssh`, `scp` and the key command work as shown in PowerShell | Written from the tools' documentation; tested from macOS only |
 | Linux | `adb` is in `~/.arduino15/packages/arduino/tools/adb/` | Tested from macOS only |
-| Windows `.local` names | Windows may not find `<boardname>.local`, and the IP address works | Not tried on Windows |
-| App Lab and the forward | The forward may need setting again after App Lab has used the board | Not tried with App Lab open at the same time |
 
 ## Sources
 
@@ -545,3 +540,4 @@ scp -r arm arduino@<boardname>.local:ArduinoApps/
 - Arduino, [ADB on the UNO Q](https://docs.arduino.cc/tutorials/uno-q/adb/): logging in over USB with `adb`. It installs `adb` on its own; this guide uses the copy App Lab already installed, found on a Mac in `~/Library/Arduino15`.
 - Arduino, [Manage Apps Using Arduino App CLI](https://docs.arduino.cc/software/app-lab/cli/cli/) and the [command reference](https://docs.arduino.cc/software/app-lab/cli/commands/) (App CLI 0.14): the `arduino-app-cli` commands, app IDs, network mode, the App Lab shell button, `adb push` and `pull`.
 - Run on a course board: App CLI 0.14.1 on Debian 13, `adb` 32.0.0 from App Lab, over USB from a Mac. On that board, turning network mode off stopped the SSH server, and SSH over the cable failed until it was turned back on; `app destroy` left the app's folder and its place in `app list`.
+- Run on a course board from a Windows 11 PC, in PowerShell 7.7 with Windows' own OpenSSH 9.5 and App Lab's `adb` 32.0.0: `adb` was in `%LOCALAPPDATA%\Arduino15`, the PATH command made it work in new terminals, it needed no driver beyond what App Lab installed (the board also appears as a `USB Serial Device` COM port), and `adb devices`, the forward, `ssh`, `scp` both ways, `adb push` and `pull`, and the key command worked as written. Over Wi-Fi, with the PC and the board on the same network, Windows found `<boardname>.local` (it answered with both an IPv6 and an IPv4 address), and `ssh` and `scp` by name worked. App Lab's **Connect to the board's shell** button opened a terminal logged in as `arduino`. With App Lab open the forward kept working; closing App Lab removed it. Later the same day `ssh -p 2222 arduino@localhost` failed with `banner exchange: ... Connection refused`, with App Lab open or closed: `ssh` tried `[::1]`, where nothing listened, and didn't go on to `127.0.0.1`, which worked. The guide uses `127.0.0.1` since.

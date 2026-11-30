@@ -64,7 +64,7 @@ def sync(text: str, name: str, guide: Path = GUIDE) -> tuple[str, int, list[str]
             problems.append(f"{where}: {path} does not exist")
             out.extend(body)
         else:
-            wanted = source.read_text().rstrip("\n").split("\n")
+            wanted = source.read_text(encoding="utf-8").rstrip("\n").split("\n")
             if body != wanted:
                 problems.append(f"{where}: block differs from {path}")
             out.extend(wanted)
@@ -84,14 +84,14 @@ def main() -> int:
     fatal: list[str] = []
     differing: list[str] = []
     for chapter in sorted(GUIDE.glob("electronics-*.md")):
-        text = chapter.read_text()
+        text = chapter.read_text(encoding="utf-8")
         updated, blocks, problems = sync(text, chapter.name)
         total += blocks
         fatal += [p for p in problems if "differs from" not in p]
         differing += [p for p in problems if "differs from" in p]
         # Never write a chapter that has a structural problem.
         if args.write and updated != text and not any("differs from" not in p for p in problems):
-            chapter.write_text(updated)
+            chapter.write_bytes(updated.encode("utf-8"))
 
     for p in fatal:
         print(p, file=sys.stderr)

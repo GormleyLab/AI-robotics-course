@@ -566,7 +566,7 @@ wants the agent to follow. Commit it after each change.
 
 | Item | What the guide assumes | Why it's open |
 |---|---|---|
-| Windows | The PowerShell commands, `winget` installs and the PATH change work as written, and Codex's sandbox needs the same setting as on macOS | Written from the tools' documentation; tested from macOS only |
+| Windows | The `winget` installs and the Claude Code and Codex install commands work as written, and Codex's sandbox needs the same setting as on macOS | Written from the tools' documentation. On Windows only Steps 25 and 26 were run |
 | App Lab open at the same time | Copying from the laptop doesn't disturb App Lab | Not checked |
 | Codex network setting | It has to be given on the command line each time | A setting in the project's `.codex/config.toml` was not picked up |
 
@@ -583,3 +583,4 @@ wants the agent to follow. Commit it after each change.
   - the starter `AGENTS.md` with no path filled in: Claude Code found App Lab's `adb` and listed the board's apps;
   - Codex CLI 0.169.0: `adb` failed with `Operation not permitted` in its default sandbox and in `workspace-write`, and worked with `-c sandbox_workspace_write.network_access=true`;
   - the `.gitignore` and first commit of Step 28, in a scratch folder. `gh repo create` was not run, so as not to create a repository.
+- Run on a course board from a Windows 11 PC, in PowerShell 7.7 with the same `adb`: Step 25's `adb pull` and `Remove-Item` with `blink`, and Step 26's copy, stop, start and monitor loop. The starter `AGENTS.md`'s monitor command printed the sketch's `Hello` lines; a plain `adb shell arduino-app-cli monitor` started from a script with no input printed nothing.
