@@ -20,6 +20,26 @@ session before the first figure. The last path is the asset library, which
 shows every drawn object (biology, chemistry, electronics, instruments, labware, materials) and icon. Check it
 before drawing something new.
 
+## 0. Bring figkit and this skill up to date (once per session)
+
+The figures clone is the folder above the AGENTS.md path printed above. If
+that path is in site-packages, figkit is pinned (a submitted paper): skip
+this step. Otherwise, from this project's root:
+
+```bash
+git -C <figures clone> pull --ff-only   # newest figkit; editable install needs no reinstall
+figures-init --no-example               # refreshes the AGENTS.md section; never overwrites the skill
+```
+
+If the pull refuses (local changes, diverged branch), stop and tell Adam;
+do not stash, reset or merge in that clone. If `pyproject.toml` changed in
+the pull, re-run the project's `pip install -e` line. If `figures-init`
+reports this skill `STALE`, compare it with the template using
+`git diff --no-index .agents/skills/figure/SKILL.md <figures clone>/figkit/templates/SKILL.md`
+(works the same on macOS and Windows) and ask Adam before `figures-init --force`. If
+the pull brought figkit changes, existing figures may render differently:
+check the diff of `figs/*/out/` after the next `figures-render`.
+
 ## 1. Settle what it is for
 
 - **Where it goes** sets the profiles: `paper_1col` (89 mm) or `paper_2col`
